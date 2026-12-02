@@ -237,16 +237,16 @@ class _DashboardSummaryViewState extends State<DashboardSummaryView> {
             monthNames: monthNames,
             selectedMonth: selectedMonth,
             selectedYear: selectedYear,
-            onMonthChanged: (value) => setState(() {
-              selectedMonth = value;
-              isLoading = true;
-              errorMessage = null;
-            }),
-            onYearChanged: (value) => setState(() {
-              selectedYear = value;
-              isLoading = true;
-              errorMessage = null;
-            }),
+            onMonthChanged: (value) {
+              setState(() => selectedMonth = value);
+              loadCachedFirst();
+              loadSummary();
+            },
+            onYearChanged: (value) {
+              setState(() => selectedYear = value);
+              loadCachedFirst();
+              loadSummary();
+            },
             onView: () {
               loadCachedFirst();
               loadSummary();
