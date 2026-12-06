@@ -15,3 +15,6 @@ config/cloudinary.local.php
 
 # Composer dependencies (installed at deploy time)
 /vendor/
+
+# Installed AI skills (large external assets)
+.agents/skills/design-taste-frontend/

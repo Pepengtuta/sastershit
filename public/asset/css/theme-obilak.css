@@ -1,0 +1,559 @@
+/* Obilak Steel + 25% Neo-Brutalism theme override - loaded AFTER style.css & Bootstrap.
+   To revert: delete this file and remove its <link> from app/includes/header.php. */
+
+:root {
+  --red: #c82333;
+  --dark: #2f3439;
+  --amber: #f5b700;
+
+  /* Steel card & table surfaces */
+  --surf: #c4cdd5;
+  --row1: #d4dbe1;
+  --row2: #c6cfd7;
+  --head: #2f3439;
+  --head-ink: #ffffff;
+  --hover: #f3e3b0;
+  --line: rgba(23, 32, 42, .09);
+
+  /* Text */
+  --ink: #17202a;
+  --muted: #3d4852;
+
+  /* Filter fields */
+  --field: #b4bfc9;
+  --field-h: #a8b4bf;
+
+  /* Badges */
+  --dis-bg: #dbe7ff;  --dis: #0a4fc4;
+  --ok-bg: #bfe3cf;   --ok: #0b4a2c;
+  --fw-bg: #bdeaf4;   --fw: #044b5a;
+  --resp-bg: #f9e3a0; --resp: #6a4900;
+  --hit: #9f1826;
+  --act-bg: #2f3439;  --act-h: #3b4248;
+
+  /* Map page variable bindings (previously undefined in style.css) */
+  --card-bg: var(--row1);
+  --body-bg: var(--surf);
+  --text-main: var(--ink);
+  --text-muted: var(--muted);
+  --border: rgba(23, 32, 42, .14);
+
+  --photo: url("../login_bg.png");
+}
+
+body {
+  font-family: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--dark);
+}
+
+/* Sidebar */
+.sidebar {
+  background: var(--dark);
+  position: relative;
+  z-index: 5;
+}
+
+.sidebar-brand {
+  background: transparent;
+  border-bottom: 0;
+  justify-content: space-between;
+}
+
+.sidebar-toggle-btn {
+  background: rgba(255, 255, 255, .08);
+  border: 0;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, .85);
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sidebar-toggle-btn:hover {
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+}
+
+@media (min-width: 993px) {
+  .layout-shell {
+    transition: grid-template-columns .16s ease;
+  }
+
+  .sidebar {
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 10px 0 14px;
+    border-top: 1px solid rgba(255, 255, 255, .10);
+  }
+
+  .layout-shell.sidebar-collapsed {
+    grid-template-columns: 64px 1fr;
+  }
+
+  .layout-shell.sidebar-collapsed .sidebar-brand {
+    justify-content: center;
+    padding: 14px 8px;
+  }
+
+  .layout-shell.sidebar-collapsed .sidebar-brand > div,
+  .layout-shell.sidebar-collapsed .user-card,
+  .layout-shell.sidebar-collapsed .sidebar-muni-filter,
+  .layout-shell.sidebar-collapsed .sidebar-note {
+    display: none;
+  }
+
+  .layout-shell.sidebar-collapsed .nav-link {
+    justify-content: center;
+    padding: 10px 0;
+    margin: 2px 8px;
+    font-size: 0;
+    gap: 0;
+  }
+
+  .layout-shell.sidebar-collapsed .nav-link .material-symbols-outlined {
+    font-size: 20px;
+  }
+
+  .layout-shell.sidebar-collapsed .main-content::before {
+    left: 64px;
+  }
+}
+
+.user-card {
+  background: rgba(255, 255, 255, .08);
+  border: 0;
+  border-radius: 8px;
+}
+
+.nav-link {
+  margin: 1px 8px;
+  border-radius: 6px;
+  border-left: 0;
+  font-weight: 500;
+}
+
+.nav-link.active {
+  background: rgba(255, 255, 255, .12);
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--red);
+}
+
+/* Main & Topbar (photo backdrop + hazard stripe) */
+.main-content {
+  position: relative;
+  padding: 32px 28px 44px;
+  background: var(--dark);
+  min-height: 100vh;
+}
+
+.main-content > :not(.modal) {
+  position: relative;
+  z-index: 1;
+}
+
+.main-content > .footer-text {
+  z-index: 0;
+}
+
+.main-content > .panel-card:has(.dropdown-menu.show) {
+  z-index: 20;
+}
+
+.main-content::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 240px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 96% 105%, rgba(200, 35, 51, .55), transparent 50%),
+    linear-gradient(90deg, rgba(47, 52, 57, .80), rgba(47, 52, 57, .62)),
+    var(--photo) center / cover no-repeat;
+}
+
+.main-content::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 8px;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(-45deg, var(--amber) 0 10px, var(--dark) 10px 20px);
+}
+
+.topbar {
+  border-bottom: 0;
+  padding: 0 0 12px;
+  margin-bottom: 20px;
+  box-shadow: none;
+}
+
+.topbar h1 {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+
+.topbar p {
+  color: rgba(255, 255, 255, .85);
+}
+
+.status-chip {
+  border: 0;
+  border-radius: 6px;
+  font-weight: 700;
+  background: var(--dark);
+  color: #fff;
+  box-shadow: 2px 2px 0 #111417;
+}
+
+.footer-text {
+  color: rgba(255, 255, 255, .78);
+}
+
+/* Steel Cards + 25% Neo-Brutalist Offset Shadow */
+.panel-card,
+.stat-box,
+.directory-card,
+.map-box,
+.map-list-box,
+.map-evac-box {
+  background: var(--surf);
+  color: var(--ink);
+  border: 0 !important;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #111417;
+}
+
+.map-box-header {
+  background: var(--row1);
+  border-bottom: 1px solid var(--line);
+}
+
+.stat-box {
+  border-left: 5px solid var(--red) !important;
+  padding: 15px 16px;
+}
+
+.stat-box.warning { border-left-color: #f5b700 !important; }
+.stat-box.danger  { border-left-color: #c82333 !important; }
+.stat-box.success { border-left-color: #0b4a2c !important; }
+.stat-box.info    { border-left-color: #044b5a !important; }
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.stat-number {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.stat-grid-note {
+  display: inline-block;
+  color: #fff !important;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: var(--dark);
+  padding: 4px 10px;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 #111417;
+  margin-bottom: 10px;
+}
+
+/* Weather card contrast on Steel surface */
+.weather-card {
+  padding: 16px 20px;
+}
+
+.weather-meta {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.weather-meta .weather-cond {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.weather-day {
+  background: var(--row1);
+  border: 0 !important;
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 rgba(17, 20, 23, .18);
+}
+
+.weather-day .wd-label,
+.weather-day .wd-temp {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.weather-updated {
+  color: var(--ink);
+  opacity: .78;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.panel-header {
+  border-bottom: 0;
+  padding: 16px 20px 12px;
+}
+
+.panel-header h2,
+.panel-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  color: var(--ink);
+}
+
+.panel-header p {
+  color: var(--muted);
+}
+
+/* Filter Bar & Inputs */
+.filter-bar {
+  background: transparent;
+  border-bottom: 0;
+  padding: 0 20px 16px;
+}
+
+.filter-bar .form-control,
+.filter-bar .form-select {
+  border: 0;
+  border-radius: 6px;
+  background-color: var(--field);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.filter-bar .form-control::placeholder {
+  color: var(--muted);
+}
+
+.filter-bar .form-control:hover,
+.filter-bar .form-select:hover {
+  background-color: var(--field-h);
+}
+
+.filter-bar .form-control:focus,
+.filter-bar .form-select:focus {
+  background-color: var(--row1);
+  box-shadow: 0 0 0 2px var(--red);
+}
+
+/* Tactile 25% Neo-Brutalist Buttons */
+.btn:not(.btn-close):not(.password-toggle-btn) {
+  border: 0;
+  border-radius: 6px;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 #111417;
+  transition: transform .08s ease, box-shadow .08s ease;
+}
+
+.btn-dark:not(.btn-close),
+.action-btn {
+  background: var(--act-bg);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--red);
+}
+
+.btn:not(.btn-close):not(.password-toggle-btn):hover {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #111417;
+}
+
+.btn-dark:not(.btn-close):hover,
+.action-btn:hover {
+  background: var(--act-h);
+  box-shadow: 1px 1px 0 var(--red);
+}
+
+.btn:not(.btn-close):not(.password-toggle-btn):active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+/* =========================================================
+   STEEL BORDERLESS TABLES (Zero vertical/outer gridlines)
+   ========================================================= */
+.table,
+.custom-table,
+.table-bordered {
+  --bs-table-border-color: transparent;
+  border: 0 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.table > :not(caption) > * > *,
+.custom-table th,
+.custom-table td {
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding: 10px 8px;
+  font-size: 13px;
+  vertical-align: middle;
+  color: var(--ink);
+}
+
+.table > :not(caption) > * > *:first-child,
+.custom-table th:first-child,
+.custom-table td:first-child {
+  padding-left: 16px;
+}
+
+.table > :not(caption) > * > *:last-child,
+.custom-table th:last-child,
+.custom-table td:last-child {
+  padding-right: 16px;
+}
+
+.table thead th,
+.custom-table thead th {
+  background: var(--head) !important;
+  color: var(--head-ink) !important;
+  font-size: 11.5px;
+  font-weight: 800;
+  border-bottom: 0 !important;
+}
+
+.table tbody tr:nth-child(odd) > *,
+.custom-table tbody tr:nth-child(odd) > * {
+  background-color: var(--row1);
+}
+
+.table tbody tr:nth-child(even) > *,
+.custom-table tbody tr:nth-child(even) > * {
+  background-color: var(--row2);
+}
+
+.table tbody tr:hover > *,
+.custom-table tbody tr:hover > * {
+  background-color: var(--hover);
+}
+
+/* Steel Badges */
+.soft-badge {
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-weight: 700;
+}
+
+.badge-soft-primary   { background: var(--dis-bg);  color: var(--dis); }
+.badge-soft-success   { background: var(--ok-bg);   color: var(--ok); }
+.badge-soft-info      { background: var(--fw-bg);   color: var(--fw); }
+.badge-soft-warning,
+.badge-soft-orange    { background: var(--resp-bg); color: var(--resp); }
+.badge-soft-danger    { background: #f8d7da;        color: var(--hit); }
+
+/* Steel + 25% Neo-Brutalism Modals (View Details, etc.) */
+.modal-content {
+  background: var(--row1);
+  color: var(--ink);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 #111417;
+  overflow: hidden;
+}
+
+.modal-header {
+  background: var(--dark);
+  color: #fff;
+  border-bottom: 0;
+  padding: 16px 20px;
+}
+
+.modal-header .modal-title {
+  font-weight: 800;
+  letter-spacing: -.3px;
+}
+
+.modal-header .text-muted {
+  color: rgba(255, 255, 255, .75) !important;
+}
+
+.modal-header .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.modal-body {
+  padding: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-body .row.g-3 > .col-md-3 {
+  background: var(--surf);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.modal-body .row.g-3 > .col-md-3 strong {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.modal-body .description-box,
+.modal-body .attachment-item,
+.modal-body .timeline-item {
+  background: var(--surf);
+  border: 0;
+  border-radius: 8px;
+  font-family: inherit;
+  color: var(--ink);
+}
+
+.modal-body .timeline-item {
+  border-left: 4px solid var(--red);
+}
+
+.modal-footer {
+  background: var(--surf);
+  border-top: 1px solid var(--line);
+  padding: 12px 20px;
+}
+
+@media (max-width: 992px) {
+  .sidebar-toggle-btn { display: none; }
+  .main-content { padding: 24px 16px 32px; }
+  .main-content::before { left: 0; }
+  .topbar h1 { font-size: 24px; }
+  .nav-link { margin: 0; }
+  .nav-link.active { box-shadow: inset 0 -3px 0 var(--red); }
+}
