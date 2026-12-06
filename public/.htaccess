@@ -1,12 +1,13 @@
 RewriteEngine On
 
-# 1. Redirect GET /public/page.php -> /public/page (302 while testing; switch to 301 when finalized)
+# 1. Redirect GET /page.php -> /page (302 while testing; switch to 301 when final)
 RewriteCond %{REQUEST_METHOD} !POST [NC]
-RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.php [NC]
-RewriteRule ^ %1 [R=302,L]
+RewriteCond %{REQUEST_URI} !/api/ [NC]
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^\s?.]+)\.php[\s?] [NC]
+RewriteRule ^ %1 [R=302,L,QSA]
 
-# 2. Internally route /public/page -> /public/page.php if it exists
+# 2. Internally route /page -> /page.php if that file exists
 RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}\.php -f
 RewriteRule ^(.*)$ $1.php [L,QSA]
-

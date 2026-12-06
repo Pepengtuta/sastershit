@@ -1,0 +1,13 @@
+.git/
+.agents/
+.kilo/
+.opencode/
+flutter/
+TODO/
+graphify-out/
+obilak-docs/
+Minor_changes/
+database/backups/
+vendor/
+.env
+
