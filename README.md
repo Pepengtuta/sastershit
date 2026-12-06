@@ -175,13 +175,14 @@ Ugyon/
 
 1. Install **XAMPP** (Apache + MySQL/MariaDB + PHP 8.2+).
 2. Put the project folder under your XAMPP `htdocs` directory.
-3. Start **Apache** and **MySQL** from the XAMPP control panel.
-4. Create a database named **`capstone`** in phpMyAdmin
+3. Run `composer install` in the project root (installs `vlucas/phpdotenv` into `vendor/`).
+4. Start **Apache** and **MySQL** from the XAMPP control panel.
+5. Create a database named **`capstone`** in phpMyAdmin
    (`http://localhost/phpmyadmin`) and import **`database/capstone.sql`** — this
    builds all 16 tables and loads the seed data.
-5. Copy **`.env.example`** to **`.env`** and confirm the values
+6. Copy **`.env.example`** to **`.env`** and confirm the values
    (defaults below). Optionally set `CLOUDINARY_URL`.
-6. Open **`http://localhost/<your-folder>/public/`** in a browser.
+7. Open **`http://localhost/<your-folder>/public/`** in a browser.
 
 ### B. Mobile app (Flutter)
 
