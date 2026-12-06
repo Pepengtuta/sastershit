@@ -1,8 +1,16 @@
 RewriteEngine On
 
-# 1. Redirect GET /page.php -> /page (302 while testing; switch to 301 when final)
+# 1a. Behind HTTPS reverse proxy (Railway): avoid internal :8080 port in Location
 RewriteCond %{REQUEST_METHOD} !POST [NC]
 RewriteCond %{REQUEST_URI} !/api/ [NC]
+RewriteCond %{HTTP:X-Forwarded-Proto} =https [NC]
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^\s?.]+)\.php[\s?] [NC]
+RewriteRule ^ https://%{HTTP_HOST}%1 [R=302,L,QSA]
+
+# 1b. Local HTTP (XAMPP): standard relative redirect
+RewriteCond %{REQUEST_METHOD} !POST [NC]
+RewriteCond %{REQUEST_URI} !/api/ [NC]
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https [NC]
 RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^\s?.]+)\.php[\s?] [NC]
 RewriteRule ^ %1 [R=302,L,QSA]
 
