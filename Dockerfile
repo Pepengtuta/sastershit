@@ -1,7 +1,8 @@
 FROM php:8.4-apache
 
-# Enable Apache mod_rewrite for public/.htaccess pretty URLs
-RUN a2enmod rewrite \
+# Enable Apache mod_rewrite and ensure only mpm_prefork is loaded (required by mod_php)
+RUN a2dismod mpm_event mpm_worker || true \
+    && a2enmod mpm_prefork rewrite \
     && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
 
 # Install MySQLi + unzip/git for Composer
