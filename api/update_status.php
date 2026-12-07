@@ -5,6 +5,7 @@ header("Access-Control-Allow-Headers: Content-Type");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(200); exit; }
 require_once "../config/db_connection.php";
+require_once "../app/includes/fcm_helper.php";
 
 function send_response($success, $message, $data = []) {
     echo json_encode(["success"=>$success,"message"=>$message,"data"=>$data]);
@@ -123,6 +124,34 @@ $log = mysqli_prepare($connection, "INSERT INTO incident_status_logs (incident_r
 if ($log) {
     mysqli_stmt_bind_param($log, "isssi", $report_id, $old, $status, $remarks, $user_id);
     mysqli_stmt_execute($log);
+}
+
+$rStmt = mysqli_prepare($connection, "SELECT ir.barangay_id, b.municipality FROM incident_reports ir LEFT JOIN barangays b ON b.id = ir.barangay_id WHERE ir.id = ? LIMIT 1");
+if ($rStmt) {
+    mysqli_stmt_bind_param($rStmt, "i", $report_id);
+    mysqli_stmt_execute($rStmt);
+    if ($rRow = mysqli_fetch_assoc(mysqli_stmt_get_result($rStmt))) {
+        if (!empty($rRow['barangay_id'])) {
+            fcm_send_topic('barangay_' . (int)$rRow['barangay_id'], 'Report Status Updated', "Report #$report_id is now $status.", [
+                'type' => 'status',
+                'report_id' => $report_id,
+                'status' => $status,
+            ]);
+        }
+        if ($status === 'Referred to PHO') {
+            fcm_send_topic('pho', 'Report Escalated to PHO', "Report #$report_id was referred to PHO.", [
+                'type' => 'status',
+                'report_id' => $report_id,
+                'status' => $status,
+            ]);
+        } elseif ($status === 'Forwarded to PCF' && !empty($rRow['municipality'])) {
+            fcm_send_topic('municipality_' . fcm_slug($rRow['municipality']), 'Report Forwarded to MDR', "Report #$report_id is awaiting MDR review.", [
+                'type' => 'status',
+                'report_id' => $report_id,
+                'status' => $status,
+            ]);
+        }
+    }
 }
 
 send_response(true, "Report status updated successfully.", ["report_id"=>$report_id, "status"=>$status, "referred_to_pho"=>$referred_to_pho]);

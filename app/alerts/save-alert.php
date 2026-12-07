@@ -11,6 +11,7 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['role'] != 'pcf' && $_SESSION['ro
 
 // Mayor observers cannot publish alerts.
 require_once __DIR__ . "/../includes/functions.php";
+require_once __DIR__ . "/../includes/fcm_helper.php";
 if (is_readonly_role($_SESSION['role'] ?? '', $_SESSION['sub_role'] ?? '')) {
     header("Location: ../../public/dashboard.php");
     exit;
@@ -149,6 +150,17 @@ try {
     }
 
     mysqli_commit($connection);
+
+    if ($V_is_pho_admin) {
+        fcm_send_topic('all_users', "[$V_severity] $V_title", $V_message, ['type' => 'alert', 'alert_id' => $V_alert_id]);
+    } elseif ($V_mdr_scope !== null) {
+        fcm_send_topic('municipality_' . fcm_slug($V_mdr_scope), "[$V_severity] $V_title", $V_message, ['type' => 'alert', 'alert_id' => $V_alert_id]);
+    } else {
+        foreach (array_slice($V_barangays, 0, 20) as $V_bid) {
+            fcm_send_topic('barangay_' . (int)$V_bid, "[$V_severity] $V_title", $V_message, ['type' => 'alert', 'alert_id' => $V_alert_id]);
+        }
+    }
+
     header("Location: ../../public/alert.php?success=1");
     exit;
 } catch (Exception $e) {

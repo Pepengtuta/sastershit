@@ -4,6 +4,7 @@ require_once __DIR__ . "/../includes/csrf.php";
 csrf_verify();
 include "../../config/db_connection.php";
 require_once __DIR__ . "/../includes/functions.php";
+require_once __DIR__ . "/../includes/fcm_helper.php";
 require_once __DIR__ . "/../../config/cloudinary.php";
 
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'barangay') {
@@ -302,6 +303,13 @@ try {
     $V_upload_errors = array_merge($V_upload_errors, save_incident_files($connection, $V_incident_id, $V_user_id, 'videos', 'video'));
 
     mysqli_commit($connection);
+
+    if ($V_municipality !== '') {
+        fcm_send_topic('municipality_' . fcm_slug($V_municipality), 'New Incident Report', "$V_barangay_name reported $V_disaster_type.", [
+            'type' => 'incident',
+            'report_id' => $V_incident_id,
+        ]);
+    }
 
     if (!empty($V_upload_errors)) {
         // The report itself is committed at this point; do NOT bounce back to a

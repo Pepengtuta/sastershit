@@ -7,6 +7,7 @@ import 'screens/pcf/pcf_main_screen.dart';
 import 'screens/pho/pho_main_screen.dart';
 import 'screens/superadmin/superadmin_main_screen.dart';
 import 'services/auth_service.dart';
+import 'services/fcm_service.dart';
 import 'services/offline_report_sync.dart';
 import 'services/offline_sync_coordinator.dart';
 
@@ -36,6 +37,7 @@ class _SessionGateState extends State<SessionGate> {
         // Global offline-first bootstrap for the restored session.
         OfflineSyncCoordinator.instance.refreshFromStore();
         OfflineSyncCoordinator.instance.syncNow();
+        FcmService.initAndSubscribe();
       }
       return restored;
     });

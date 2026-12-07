@@ -10,4 +10,5 @@ Minor_changes/
 database/backups/
 vendor/
 .env
+*firebase-adminsdk*.json
 

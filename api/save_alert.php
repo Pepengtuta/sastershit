@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once "../config/db_connection.php";
+require_once "../app/includes/fcm_helper.php";
 
 function send_response($success, $message, $data = []) {
     echo json_encode([
@@ -214,6 +215,17 @@ if ($target_type === 'selected') {
         if ($barangay_id > 0) {
             mysqli_stmt_bind_param($link, "ii", $alert_id, $barangay_id);
             mysqli_stmt_execute($link);
+        }
+    }
+}
+
+if ($target_type !== 'selected') {
+    fcm_send_topic('all_users', "[$severity] $title", $message, ['type' => 'alert', 'alert_id' => $alert_id]);
+} else {
+    foreach (array_slice($barangay_ids, 0, 20) as $bid) {
+        $bid = (int)$bid;
+        if ($bid > 0) {
+            fcm_send_topic('barangay_' . $bid, "[$severity] $title", $message, ['type' => 'alert', 'alert_id' => $alert_id]);
         }
     }
 }

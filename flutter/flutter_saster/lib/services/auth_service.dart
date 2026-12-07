@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/api_config.dart';
 import 'api_service.dart';
+import 'fcm_service.dart';
 
 class AuthService {
   static const String _sessionKey = 'saster_current_user';
@@ -54,6 +55,7 @@ class AuthService {
       currentUser = Map<String, dynamic>.from(result['data']);
       await _saveSession(currentUser!);
       if (_filterMunicipality == null) await _applyPhoDefaultFilter();
+      FcmService.initAndSubscribe();
     }
 
     return result;

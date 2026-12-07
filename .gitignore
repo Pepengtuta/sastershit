@@ -18,3 +18,8 @@ config/cloudinary.local.php
 
 # Installed AI skills (large external assets)
 .agents/skills/design-taste-frontend/
+
+# Firebase secrets (keep service account & config out of git)
+TODO/firebaseconfig/
+*firebase-adminsdk*.json
+flutter/flutter_saster/android/app/google-services.json

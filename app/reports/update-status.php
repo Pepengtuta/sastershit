@@ -3,6 +3,7 @@ session_start();
 require_once __DIR__ . "/../includes/csrf.php";
 csrf_verify();
 include "../../config/db_connection.php";
+require_once __DIR__ . "/../includes/fcm_helper.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: ../../public/login.php");
@@ -133,6 +134,36 @@ try {
     }
 
     mysqli_commit($connection);
+
+    if (!empty($OldRow['barangay_id'])) {
+        fcm_send_topic('barangay_' . (int)$OldRow['barangay_id'], 'Report Status Updated', "Report #$V_report_id is now $V_status.", [
+            'type' => 'status',
+            'report_id' => $V_report_id,
+            'status' => $V_status,
+        ]);
+    }
+    if ($V_status === 'Referred to PHO') {
+        fcm_send_topic('pho', 'Report Escalated to PHO', "Report #$V_report_id was referred to PHO.", [
+            'type' => 'status',
+            'report_id' => $V_report_id,
+            'status' => $V_status,
+        ]);
+    } elseif ($V_status === 'Forwarded to PCF' && !empty($OldRow['barangay_id'])) {
+        $bStmt = mysqli_prepare($connection, "SELECT municipality FROM barangays WHERE id = ? LIMIT 1");
+        if ($bStmt) {
+            $bid = (int)$OldRow['barangay_id'];
+            mysqli_stmt_bind_param($bStmt, 'i', $bid);
+            mysqli_stmt_execute($bStmt);
+            if ($bRow = mysqli_fetch_assoc(mysqli_stmt_get_result($bStmt))) {
+                fcm_send_topic('municipality_' . fcm_slug($bRow['municipality']), 'Report Forwarded to MDR', "Report #$V_report_id is awaiting MDR review.", [
+                    'type' => 'status',
+                    'report_id' => $V_report_id,
+                    'status' => $V_status,
+                ]);
+            }
+        }
+    }
+
     header("Location: ../../public/$V_return_page?updated=1");
     exit;
 } catch (Exception $e) {
