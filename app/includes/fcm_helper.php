@@ -150,6 +150,14 @@ function fcm_send_topic($topic, $title, $body, array $data = []) {
                     'body' => (string)$body,
                 ],
                 'data' => $strData,
+                'android' => [
+                    'priority' => 'HIGH',
+                ],
+                'webpush' => [
+                    'headers' => [
+                        'Urgency' => 'high',
+                    ],
+                ],
             ],
         ]);
 

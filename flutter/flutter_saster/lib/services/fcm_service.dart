@@ -18,10 +18,14 @@ class FcmService {
         _initialized = true;
       }
 
+      final token = await FirebaseMessaging.instance.getToken();
+      debugPrint('FcmService token: $token');
+
       final topics = _topicsForCurrentUser();
       for (final topic in topics) {
         await FirebaseMessaging.instance.subscribeToTopic(topic);
       }
+      debugPrint('FcmService subscribed topics: $topics');
     } catch (e) {
       debugPrint('FcmService skipped: $e');
     }
