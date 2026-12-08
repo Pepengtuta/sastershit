@@ -82,6 +82,18 @@ function fcm_slug($value) {
     return trim(preg_replace('/[^a-z0-9]+/', '_', strtolower((string)$value)), '_');
 }
 
+function fcm_channel_for($type) {
+    if ($type === 'alert') return 'alerts_alarm_v1';
+    if ($type === 'status') return 'report_status_v1';
+    return 'reports_alarm_v1';
+}
+
+function fcm_sound_for($type) {
+    if ($type === 'alert') return 'alert';
+    if ($type === 'status') return 'report_status';
+    return 'report';
+}
+
 function fcm_topics_for_user($connection, $user_id) {
     $topics = ['all_users'];
     $stmt = mysqli_prepare($connection, "
@@ -149,6 +161,10 @@ function fcm_send_topic($topic, $title, $body, array $data = []) {
                 'data' => $strData,
                 'android' => [
                     'priority' => 'HIGH',
+                    'notification' => [
+                        'channel_id' => fcm_channel_for($strData['type'] ?? ''),
+                        'sound' => fcm_sound_for($strData['type'] ?? ''),
+                    ],
                 ],
                 'webpush' => [
                     'headers' => [

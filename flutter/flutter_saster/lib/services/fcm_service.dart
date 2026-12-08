@@ -11,12 +11,19 @@ class FcmService {
   static bool _initialized = false;
   static const String _topicsKey = 'fcm_subscribed_topics';
 
+  /// Called for typed pushes so the app can ring and show the alarm UI.
+  static void Function(String type, String title, String body)? onAlarm;
+
   static Future<void> initAndSubscribe() async {
     if (kIsWeb) return;
     try {
       if (!_initialized) {
         await Firebase.initializeApp();
         await FirebaseMessaging.instance.requestPermission();
+        FirebaseMessaging.onMessage.listen(_dispatch);
+        FirebaseMessaging.onMessageOpenedApp.listen(_dispatch);
+        final initial = await FirebaseMessaging.instance.getInitialMessage();
+        if (initial != null) _dispatch(initial);
         _initialized = true;
       }
 
@@ -58,6 +65,14 @@ class FcmService {
     } catch (e) {
       debugPrint('FcmService clear skipped: $e');
     }
+  }
+
+  static void _dispatch(RemoteMessage message) {
+    final type = message.data['type'];
+    if (type == null) return;
+    final title = message.data['title'] ?? message.notification?.title ?? '';
+    final body = message.data['body'] ?? message.notification?.body ?? '';
+    onAlarm?.call(type, '$title', '$body');
   }
 
   static List<String> _topicsForCurrentUser() {

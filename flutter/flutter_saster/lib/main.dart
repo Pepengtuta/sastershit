@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'constants/app_colors.dart';
+import 'services/alarm_sound_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/barangay/barangay_main_screen.dart';
 import 'screens/pcf/pcf_main_screen.dart';
@@ -11,9 +12,48 @@ import 'services/fcm_service.dart';
 import 'services/offline_report_sync.dart';
 import 'services/offline_sync_coordinator.dart';
 
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+bool _alarmDialogOpen = false;
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const SasterApp());
+}
+
+Future<void> _showAlarm(String type, String title, String body) async {
+  final context = navigatorKey.currentContext;
+  if (context == null || _alarmDialogOpen) return;
+  _alarmDialogOpen = true;
+  final urgent = type != 'status';
+  try {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        icon: Icon(
+          urgent ? Icons.warning_amber_rounded : Icons.info_outline,
+          color: AppColors.primaryRed,
+          size: 44,
+        ),
+        title: Text(title.isEmpty
+            ? (urgent ? 'Emergency Alert' : 'Report Update')
+            : title),
+        content: Text(body),
+        actions: [
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primaryRed),
+            onPressed: () {
+              AlarmSoundService.instance.stop();
+              Navigator.of(dialogContext).pop();
+            },
+            child: const Text('STOP'),
+          ),
+        ],
+      ),
+    );
+  } finally {
+    _alarmDialogOpen = false;
+  }
 }
 
 
@@ -100,6 +140,10 @@ class _SasterAppState extends State<SasterApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    FcmService.onAlarm = (type, title, body) {
+      AlarmSoundService.instance.play(type);
+      _showAlarm(type, title, body);
+    };
     OfflineReportSync.instance.init();
     OfflineSyncCoordinator.instance.start();
   }
@@ -126,6 +170,7 @@ class _SasterAppState extends State<SasterApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: navigatorKey,
       title: 'Ugyon',
       debugShowCheckedModeBanner: false,
       theme: _buildTheme(),

@@ -9,6 +9,41 @@
     var watchPages = ['dashboard', 'incident-reports', 'health-reports', 'alert', 'barangay-alerts'];
     var shouldReload = watchPages.indexOf(page) !== -1;
 
+    // Per-event alarm sound. Foreground only: browsers cannot loop from the
+    // service worker and block audio until the user interacts with the page.
+    var alarmAudio = null;
+    function stopAlarm() {
+        if (alarmAudio) { alarmAudio.pause(); alarmAudio.currentTime = 0; alarmAudio = null; }
+        var b = document.getElementById('obilakAlarmBanner');
+        if (b) b.remove();
+    }
+    window.sasterStopAlarm = stopAlarm;
+    function showAlarmBanner(title, body) {
+        var b = document.getElementById('obilakAlarmBanner');
+        if (!b) {
+            b = document.createElement('div');
+            b.id = 'obilakAlarmBanner';
+            b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:3000;background:#c82333;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 12px rgba(0,0,0,.3);';
+            document.body.appendChild(b);
+        }
+        b.innerHTML = '<div style="flex:1"><strong>' + (title || 'Emergency Alert') + '</strong><div style="opacity:.9;font-size:13px">' + (body || '') + '</div></div>'
+            + '<button type="button" onclick="sasterStopAlarm()" style="border:0;border-radius:6px;padding:10px 16px;background:#fff;color:#c82333;font-weight:800;cursor:pointer;">STOP</button>';
+    }
+    function sasterPlayAlarm(type, title, body) {
+        stopAlarm();
+        var file = type === 'alert' ? 'alert' : type === 'status' ? 'report_status' : 'report';
+        alarmAudio = new Audio('asset/sounds/' + file + '.mp3');
+        if (type !== 'status') alarmAudio.loop = true;
+        alarmAudio.play().catch(function () {});
+        showAlarmBanner(title, body);
+    }
+    // Unlock audio on the first click so later pushes can play without a gesture.
+    document.addEventListener('click', function () {
+        var a = new Audio('asset/sounds/report_status.mp3');
+        a.volume = 0;
+        a.play().catch(function () {});
+    }, { once: true });
+
     function isUserBusy() {
         if (document.querySelector('.modal.show')) return true;
         var el = document.activeElement;
@@ -16,7 +51,7 @@
     }
 
     function notifyOrRefresh(title, body) {
-        if (shouldReload && !isUserBusy()) {
+        if (shouldReload && !isUserBusy() && !alarmAudio) {
             location.reload();
             return;
         }
@@ -80,6 +115,11 @@
             var messaging = firebase.messaging();
             messaging.onMessage(function (payload) {
                 var n = payload.notification || payload.data || {};
+                var data = payload.data || {};
+                if (data.type) {
+                    sasterPlayAlarm(data.type, n.title, n.body);
+                    return;
+                }
                 notifyOrRefresh(n.title, n.body);
             });
             if (Notification.permission === 'denied') return null;
