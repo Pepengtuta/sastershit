@@ -104,24 +104,21 @@ function fcm_topics_for_user($connection, $user_id) {
 
     if ($role === 'barangay' && !empty($row['barangay_id'])) {
         $topics[] = 'barangay_' . (int)$row['barangay_id'];
-        if (!empty($row['municipality'])) {
-            $topics[] = 'municipality_' . fcm_slug($row['municipality']);
-        }
     } elseif ($role === 'pcf') {
         $topics[] = 'admins';
         if ($sub === 'mdr_kalibo' || $sub === 'mayor_kalibo') {
-            $topics[] = 'municipality_kalibo';
+            $topics[] = 'mdr_kalibo';
         } elseif ($sub === 'mdr_ibajay' || $sub === 'mayor_ibajay') {
-            $topics[] = 'municipality_ibajay';
+            $topics[] = 'mdr_ibajay';
         } else {
-            $topics[] = 'municipality_kalibo';
-            $topics[] = 'municipality_ibajay';
+            $topics[] = 'mdr_kalibo';
+            $topics[] = 'mdr_ibajay';
         }
     } elseif ($role === 'pho' || $role === 'superadmin') {
         $topics[] = 'admins';
         $topics[] = 'pho';
-        $topics[] = 'municipality_kalibo';
-        $topics[] = 'municipality_ibajay';
+        $topics[] = 'mdr_kalibo';
+        $topics[] = 'mdr_ibajay';
     }
 
     return array_values(array_unique($topics));

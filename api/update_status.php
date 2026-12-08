@@ -145,7 +145,7 @@ if ($rStmt) {
                 'status' => $status,
             ]);
         } elseif ($status === 'Forwarded to PCF' && !empty($rRow['municipality'])) {
-            fcm_send_topic('municipality_' . fcm_slug($rRow['municipality']), 'Report Forwarded to MDR', "Report #$report_id is awaiting MDR review.", [
+            fcm_send_topic('mdr_' . fcm_slug($rRow['municipality']), 'Report Forwarded to MDR', "Report #$report_id is awaiting MDR review.", [
                 'type' => 'status',
                 'report_id' => $report_id,
                 'status' => $status,

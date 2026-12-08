@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth_service.dart';
 
@@ -8,6 +9,7 @@ import 'auth_service.dart';
 /// Never throws or blocks app startup, login, or widget tests.
 class FcmService {
   static bool _initialized = false;
+  static const String _topicsKey = 'fcm_subscribed_topics';
 
   static Future<void> initAndSubscribe() async {
     if (kIsWeb) return;
@@ -21,13 +23,40 @@ class FcmService {
       final token = await FirebaseMessaging.instance.getToken();
       debugPrint('FcmService token: $token');
 
-      final topics = _topicsForCurrentUser();
-      for (final topic in topics) {
+      final prefs = await SharedPreferences.getInstance();
+      final oldTopics = prefs.getStringList(_topicsKey) ?? const <String>[];
+      final newTopics = _topicsForCurrentUser();
+
+      // Unsubscribe from topics that no longer belong to the current account.
+      for (final oldTopic in oldTopics) {
+        if (!newTopics.contains(oldTopic)) {
+          await FirebaseMessaging.instance.unsubscribeFromTopic(oldTopic);
+        }
+      }
+
+      for (final topic in newTopics) {
         await FirebaseMessaging.instance.subscribeToTopic(topic);
       }
-      debugPrint('FcmService subscribed topics: $topics');
+      await prefs.setStringList(_topicsKey, newTopics);
+      debugPrint('FcmService subscribed topics: $newTopics');
     } catch (e) {
       debugPrint('FcmService skipped: $e');
+    }
+  }
+
+  static Future<void> clearSubscriptions() async {
+    if (kIsWeb) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final oldTopics = prefs.getStringList(_topicsKey) ?? const <String>[];
+      if (_initialized) {
+        for (final topic in oldTopics) {
+          await FirebaseMessaging.instance.unsubscribeFromTopic(topic);
+        }
+      }
+      await prefs.remove(_topicsKey);
+    } catch (e) {
+      debugPrint('FcmService clear skipped: $e');
     }
   }
 
@@ -36,35 +65,27 @@ class FcmService {
     final role = AuthService.normalizedRole;
     final sub = AuthService.normalizedSubRole;
     final brgyId = AuthService.currentBarangayId;
-    final muni = (AuthService.currentMunicipality ?? '').trim().toLowerCase();
 
     if (role == 'barangay' && brgyId != null) {
       topics.add('barangay_$brgyId');
-      if (muni.isNotEmpty) {
-        topics.add('municipality_${_slug(muni)}');
-      }
     } else if (role == 'pcf') {
       topics.add('admins');
       if (sub == 'mdr_kalibo' || sub == 'mayor_kalibo') {
-        topics.add('municipality_kalibo');
+        topics.add('mdr_kalibo');
       } else if (sub == 'mdr_ibajay' || sub == 'mayor_ibajay') {
-        topics.add('municipality_ibajay');
+        topics.add('mdr_ibajay');
       } else {
-        topics.addAll(['municipality_kalibo', 'municipality_ibajay']);
+        topics.addAll(['mdr_kalibo', 'mdr_ibajay']);
       }
     } else if (role == 'pho' || role == 'superadmin') {
       topics.addAll([
         'admins',
         'pho',
-        'municipality_kalibo',
-        'municipality_ibajay',
+        'mdr_kalibo',
+        'mdr_ibajay',
       ]);
     }
 
     return topics.toList();
   }
-
-  static String _slug(String value) =>
-      value.replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
 }
-

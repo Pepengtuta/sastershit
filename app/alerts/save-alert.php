@@ -153,11 +153,12 @@ try {
 
     if ($V_is_pho_admin) {
         fcm_send_topic('all_users', "[$V_severity] $V_title", $V_message, ['type' => 'alert', 'alert_id' => $V_alert_id]);
-    } elseif ($V_mdr_scope !== null) {
-        fcm_send_topic('municipality_' . fcm_slug($V_mdr_scope), "[$V_severity] $V_title", $V_message, ['type' => 'alert', 'alert_id' => $V_alert_id]);
     } else {
-        foreach (array_slice($V_barangays, 0, 20) as $V_bid) {
-            fcm_send_topic('barangay_' . (int)$V_bid, "[$V_severity] $V_title", $V_message, ['type' => 'alert', 'alert_id' => $V_alert_id]);
+        foreach ($V_barangays as $V_bid) {
+            $V_bid = (int)$V_bid;
+            if ($V_bid > 0) {
+                fcm_send_topic('barangay_' . $V_bid, "[$V_severity] $V_title", $V_message, ['type' => 'alert', 'alert_id' => $V_alert_id]);
+            }
         }
     }
 

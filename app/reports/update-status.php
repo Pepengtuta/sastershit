@@ -155,7 +155,7 @@ try {
             mysqli_stmt_bind_param($bStmt, 'i', $bid);
             mysqli_stmt_execute($bStmt);
             if ($bRow = mysqli_fetch_assoc(mysqli_stmt_get_result($bStmt))) {
-                fcm_send_topic('municipality_' . fcm_slug($bRow['municipality']), 'Report Forwarded to MDR', "Report #$V_report_id is awaiting MDR review.", [
+                fcm_send_topic('mdr_' . fcm_slug($bRow['municipality']), 'Report Forwarded to MDR', "Report #$V_report_id is awaiting MDR review.", [
                     'type' => 'status',
                     'report_id' => $V_report_id,
                     'status' => $V_status,

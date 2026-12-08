@@ -305,7 +305,7 @@ try {
     mysqli_commit($connection);
 
     if ($V_municipality !== '') {
-        fcm_send_topic('municipality_' . fcm_slug($V_municipality), 'New Incident Report', "$V_barangay_name reported $V_disaster_type.", [
+        fcm_send_topic('mdr_' . fcm_slug($V_municipality), 'New Incident Report', "$V_barangay_name reported $V_disaster_type.", [
             'type' => 'incident',
             'report_id' => $V_incident_id,
         ]);

@@ -96,6 +96,7 @@ class AuthService {
   }
 
   static Future<void> logout() async {
+    await FcmService.clearSubscriptions();
     currentUser = null;
     _filterMunicipality = null;
     final prefs = await SharedPreferences.getInstance();
