@@ -10,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require_once "../config/db_connection.php";
+require_once __DIR__ . '/../app/includes/functions.php';
 
 function send_response($success, $message, $data = []) {
     echo json_encode(["success" => $success, "message" => $message, "data" => $data]);
@@ -141,25 +142,13 @@ $alerts = [];
 while ($row = mysqli_fetch_assoc($result)) {
     $target_type = strtolower($row['target_type'] ?? 'all');
     if ($target_type !== 'selected') $target_type = 'all';
-    $target_label = "All Barangays";
 
-    if ($target_type === 'selected' && $has_alert_barangays) {
-        $target_query = "
-            SELECT barangays.name
-            FROM alert_barangays
-            INNER JOIN barangays ON alert_barangays.barangay_id = barangays.id
-            WHERE alert_barangays.alert_id = " . (int)$row['id'] . "
-            ORDER BY barangays.name ASC
-        ";
-        $target_result = mysqli_query($connection, $target_query);
-        $target_names = [];
-        if ($target_result) {
-            while ($target_row = mysqli_fetch_assoc($target_result)) {
-                $target_names[] = $target_row['name'];
-            }
-        }
-        $target_label = count($target_names) > 0 ? implode(', ', $target_names) : 'Selected Barangays';
-    }
+    $target_details = $has_alert_barangays
+        ? alert_target_details($connection, $row['id'], $target_type)
+        : ['scope' => 'All Barangays', 'names' => [], 'count' => 0];
+    $target_label = count($target_details['names']) > 0
+        ? implode(', ', $target_details['names'])
+        : ($target_type === 'all' ? 'All Barangays' : 'Selected Barangays');
 
     $now = time();
     $start_ts = !empty($row['start_datetime']) ? strtotime($row['start_datetime']) : null;
@@ -188,6 +177,8 @@ while ($row = mysqli_fetch_assoc($result)) {
         "created_by_role" => $created_by_role,
         "target_type" => $target_type,
         "target_label" => $target_label,
+        "target_scope" => $target_details['scope'],
+        "target_count" => (int)$target_details['count'],
         "is_read" => (int)$row['is_read'],
         "created_at" => $row['created_at']
     ];

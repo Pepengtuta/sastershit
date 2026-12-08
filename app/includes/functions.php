@@ -1324,4 +1324,70 @@ function incident_pin_outside_flag($V_conn, $V_barangay_id, $V_barangay_name, $V
     return $V_outside ? 1 : 0;
 }
 
+// One targeted barangay shows its name; two or more show "Municipality X/Y".
+function alert_target_details($connection, $alert_id, $target_type = 'all') {
+    $target_type = strtolower(trim((string)$target_type));
+
+    if ($target_type !== 'selected') {
+        static $V_all_total = null;
+        if ($V_all_total === null) {
+            $V_all_total = 0;
+            $V_res = mysqli_query($connection, "SELECT COUNT(*) AS c FROM barangays WHERE status = 'Active'");
+            if ($V_res && ($V_row = mysqli_fetch_assoc($V_res))) {
+                $V_all_total = (int)($V_row['c'] ?? 0);
+            }
+        }
+        return [
+            'scope' => $V_all_total > 0 ? "All Barangays ({$V_all_total})" : 'All Barangays',
+            'names' => [],
+            'count' => $V_all_total,
+        ];
+    }
+
+    $V_names = [];
+    $V_by_municipality = [];
+    $V_res = mysqli_query(
+        $connection,
+        "SELECT b.name, b.municipality
+         FROM alert_barangays ab
+         INNER JOIN barangays b ON b.id = ab.barangay_id
+         WHERE ab.alert_id = " . (int)$alert_id . "
+         ORDER BY b.name ASC"
+    );
+    if ($V_res) {
+        while ($V_row = mysqli_fetch_assoc($V_res)) {
+            $V_names[] = $V_row['name'];
+            $V_muni = trim((string)($V_row['municipality'] ?? ''));
+            if ($V_muni === '') $V_muni = 'Unknown';
+            $V_by_municipality[$V_muni] = ($V_by_municipality[$V_muni] ?? 0) + 1;
+        }
+    }
+
+    $V_count = count($V_names);
+    if ($V_count === 0) {
+        return ['scope' => 'Selected Barangays', 'names' => [], 'count' => 0];
+    }
+    if ($V_count === 1) {
+        return ['scope' => $V_names[0], 'names' => $V_names, 'count' => 1];
+    }
+
+    static $V_totals = null;
+    if ($V_totals === null) {
+        $V_totals = [];
+        $V_tres = mysqli_query($connection, "SELECT municipality, COUNT(*) AS c FROM barangays WHERE status = 'Active' GROUP BY municipality");
+        if ($V_tres) {
+            while ($V_trow = mysqli_fetch_assoc($V_tres)) {
+                $V_totals[(string)$V_trow['municipality']] = (int)$V_trow['c'];
+            }
+        }
+    }
+
+    $V_parts = [];
+    foreach ($V_by_municipality as $V_muni => $V_selected) {
+        $V_parts[] = $V_muni . ' ' . $V_selected . '/' . ($V_totals[$V_muni] ?? $V_selected);
+    }
+
+    return ['scope' => implode(', ', $V_parts), 'names' => $V_names, 'count' => $V_count];
+}
+
 ?>

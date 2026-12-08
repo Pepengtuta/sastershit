@@ -11,17 +11,9 @@ if ($_SESSION['role'] != 'pcf' && $_SESSION['role'] != 'pho' && $_SESSION['role'
 include "../app/includes/header.php";
 include "../app/includes/sidebar.php";
 
-$V_alert_query = "SELECT alerts.*, users.name AS created_by_name,
-                         IFNULL(alert_targets.affected_barangays, '') AS affected_barangays
+$V_alert_query = "SELECT alerts.*, users.name AS created_by_name
                   FROM alerts
                   INNER JOIN users ON alerts.created_by = users.id
-                  LEFT JOIN (
-                      SELECT alert_barangays.alert_id,
-                             GROUP_CONCAT(barangays.name ORDER BY barangays.name ASC SEPARATOR ', ') AS affected_barangays
-                      FROM alert_barangays
-                      INNER JOIN barangays ON alert_barangays.barangay_id = barangays.id
-                      GROUP BY alert_barangays.alert_id
-                  ) AS alert_targets ON alerts.id = alert_targets.alert_id
                   ORDER BY alerts.created_at DESC";
 $V_alert_result = mysqli_query($connection, $V_alert_query);
 ?>
@@ -92,6 +84,7 @@ $V_alert_result = mysqli_query($connection, $V_alert_query);
                         if ($V_start_ts !== null && $V_start_ts > $V_now) $V_validity = 'Upcoming';
                         if ($V_end_ts !== null && $V_end_ts < $V_now) $V_validity = 'Expired';
                         $V_validity_class = ($V_validity == 'Active') ? 'badge-soft-success' : (($V_validity == 'Upcoming') ? 'badge-soft-info' : 'badge-soft-secondary');
+                        $V_target = alert_target_details($connection, $alert['id'], $alert['target_type'] ?? 'all');
                     ?>
                         <tr class="alert-row" data-validity="<?php echo $V_validity; ?>">
                             <td class="alert-message-cell">
@@ -113,8 +106,11 @@ $V_alert_result = mysqli_query($connection, $V_alert_query);
                             </td>
 
                             <td class="alert-target-cell">
-                                <?php if ($alert['affected_barangays'] != '') { ?>
-                                    <?php echo h($alert['affected_barangays']); ?>
+                                <?php if ($V_target['count'] > 0) { ?>
+                                    <strong><?php echo h($V_target['scope']); ?></strong>
+                                    <?php if ($V_target['count'] > 1 && $V_target['names']) { ?>
+                                        <br><small><?php echo h(implode(', ', $V_target['names'])); ?></small>
+                                    <?php } ?>
                                 <?php } else { ?>
                                     <span class="text-muted">No barangays selected</span>
                                 <?php } ?>

@@ -132,6 +132,9 @@ class _PcfAlertsScreenState extends State<PcfAlertsScreen> {
     final start = formatDateTime(alert['start_datetime']);
     final end = formatDateTime(alert['end_datetime']);
     final target = alert['target_label']?.toString() ?? 'All Barangays';
+    final targetType = (alert['target_type']?.toString() ?? 'all').toLowerCase();
+    final targetScope = alert['target_scope']?.toString() ?? target;
+    final targetCount = int.tryParse(alert['target_count']?.toString() ?? '0') ?? 0;
     final instructions = alert['instructions']?.toString() ?? '';
 
     return InfoCard(
@@ -175,7 +178,9 @@ class _PcfAlertsScreenState extends State<PcfAlertsScreen> {
           ],
           const SizedBox(height: 10),
           _MetaLine(icon: Icons.person_outline, text: creatorLabel(alert)),
-          _MetaLine(icon: Icons.groups_outlined, text: 'Target: $target'),
+          _MetaLine(icon: Icons.groups_outlined, text: 'Target: $targetScope'),
+          if (targetType == 'selected' && targetCount >= 2)
+            _MetaLine(icon: Icons.map_outlined, text: 'Barangays: $target'),
           _MetaLine(icon: Icons.date_range_outlined, text: 'Valid: $start → $end'),
         ],
       ),

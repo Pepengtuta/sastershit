@@ -119,12 +119,14 @@ if ($V_title == '' || $V_alert_type == '' || $V_message == '' || $V_start_dateti
 mysqli_begin_transaction($connection);
 
 try {
+    $V_target_type = $V_is_pho_admin ? 'all' : 'selected';
+
     $V_insert_alert = "INSERT INTO alerts
-                       (title, alert_type, severity, message, instructions, status, start_datetime, end_datetime, created_by)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                       (title, alert_type, severity, message, instructions, status, start_datetime, end_datetime, target_type, created_by)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
     $stmt = mysqli_prepare($connection, $V_insert_alert);
-    mysqli_stmt_bind_param($stmt, "ssssssssi", $V_title, $V_alert_type, $V_severity, $V_message, $V_instructions, $V_status, $V_start_datetime, $V_end_datetime, $V_created_by);
+    mysqli_stmt_bind_param($stmt, "sssssssssi", $V_title, $V_alert_type, $V_severity, $V_message, $V_instructions, $V_status, $V_start_datetime, $V_end_datetime, $V_target_type, $V_created_by);
 
     if (!mysqli_stmt_execute($stmt)) {
         throw new Exception(mysqli_error($connection));
