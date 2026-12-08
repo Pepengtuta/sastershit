@@ -116,6 +116,9 @@ function fcm_topics_for_user($connection, $user_id) {
 
     if ($role === 'barangay' && !empty($row['barangay_id'])) {
         $topics[] = 'barangay_' . (int)$row['barangay_id'];
+        if ($sub === 'captain') {
+            $topics[] = 'chairman_' . (int)$row['barangay_id'];
+        }
     } elseif ($role === 'pcf') {
         $topics[] = 'admins';
         if ($sub === 'mdr_kalibo' || $sub === 'mayor_kalibo') {

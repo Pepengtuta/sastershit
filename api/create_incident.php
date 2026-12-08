@@ -105,7 +105,7 @@ if ($user_id <= 0) send_response(false, "User ID is required.");
 if ($barangay_id <= 0) send_response(false, "Barangay ID is required.");
 
 // Role enforcement: only an Active barangay account may submit incident reports.
-$actorStmt = mysqli_prepare($connection, "SELECT role, status, barangay_id FROM users WHERE id = ? LIMIT 1");
+$actorStmt = mysqli_prepare($connection, "SELECT role, status, barangay_id, name FROM users WHERE id = ? LIMIT 1");
 mysqli_stmt_bind_param($actorStmt, "i", $user_id);
 mysqli_stmt_execute($actorStmt);
 $actorRow = mysqli_fetch_assoc(mysqli_stmt_get_result($actorStmt));
@@ -301,6 +301,10 @@ if ($bStmt) {
     mysqli_stmt_execute($bStmt);
     if ($bRow = mysqli_fetch_assoc(mysqli_stmt_get_result($bStmt))) {
         fcm_send_topic('mdr_' . fcm_slug($bRow['municipality']), 'New Incident Report', "{$bRow['name']} reported $disaster_type.", [
+            'type' => 'incident',
+            'report_id' => $incident_id,
+        ]);
+        fcm_send_topic('chairman_' . $barangay_id, 'New Report Pending Review', "{$actorRow['name']} reported $disaster_type in {$bRow['name']}.", [
             'type' => 'incident',
             'report_id' => $incident_id,
         ]);

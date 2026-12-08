@@ -83,6 +83,9 @@ class FcmService {
 
     if (role == 'barangay' && brgyId != null) {
       topics.add('barangay_$brgyId');
+      if (sub == 'captain') {
+        topics.add('chairman_$brgyId');
+      }
     } else if (role == 'pcf') {
       topics.add('admins');
       if (sub == 'mdr_kalibo' || sub == 'mayor_kalibo') {
