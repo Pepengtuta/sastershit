@@ -4,11 +4,9 @@ import 'api_service.dart';
 class MapDataService {
   static const _pcfVisibleStatuses = {
     'forwarded to pcf',
-    'under mdr review',
     'verified',
     'responding',
     'referred to pho',
-    'under pho review',
     'resolved',
     'dismissed',
   };

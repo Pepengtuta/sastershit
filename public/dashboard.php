@@ -38,7 +38,7 @@ if ($V_role == 'pho') {
 // forwarded into the MDR pipeline — not barangay-submitted reports still
 // sitting as Pending and awaiting dispatch. This mirrors the app.
 if ($V_role == 'pcf') {
-    $V_where = "incident_reports.status IN ('Forwarded to PCF','Under MDR Review','Verified','Responding','Referred to PHO','Under PHO Review','Resolved','Dismissed')";
+    $V_where = "incident_reports.status IN ('Forwarded to PCF','Verified','Responding','Referred to PHO','Resolved','Dismissed')";
 }
 
 // Apply municipality filter for admin roles (requires barangays JOIN)
@@ -154,7 +154,7 @@ if ($V_role == 'barangay') {
     // PCF/MDR chart uses the same forwarded-status scope as the app.
     // PHO gets the same referred-to-Provincial scope used everywhere else.
     $V_chart_status_extra = ($V_role == 'pcf')
-        ? " AND ir2.status IN ('Forwarded to PCF','Under MDR Review','Verified','Responding','Referred to PHO','Under PHO Review','Resolved','Dismissed')"
+        ? " AND ir2.status IN ('Forwarded to PCF','Verified','Responding','Referred to PHO','Resolved','Dismissed')"
         : ($V_role == 'pho' ? " AND ir2.referred_to_pho = 1" : "");
     $ChartQuery = "SELECT disaster_types.name AS disaster_type, COUNT(incident_reports.id) AS total
                    FROM disaster_types
@@ -238,7 +238,7 @@ if ($V_role == 'barangay') {
     $V_month_where .= " AND incident_reports.referred_to_pho = 1";
 } elseif ($V_role == 'pcf') {
     // PCF/MDR monthly analytics also stay scoped to forwarded reports only.
-    $V_month_where .= " AND incident_reports.status IN ('Forwarded to PCF','Under MDR Review','Verified','Responding','Referred to PHO','Under PHO Review','Resolved','Dismissed')";
+    $V_month_where .= " AND incident_reports.status IN ('Forwarded to PCF','Verified','Responding','Referred to PHO','Resolved','Dismissed')";
 }
 
 // For admin roles, wrap the month queries with a JOIN-based subquery when filtered
@@ -1091,7 +1091,6 @@ if (can_view_assistance($V_role)) {
                 'Verified' => '#0d6efd',
                 'Responding' => '#6f42c1',
                 'Referred to PHO' => '#d63384',
-                'Under PHO Review' => '#fd7e14',
                 'Resolved' => '#198754',
             ];
             ?>

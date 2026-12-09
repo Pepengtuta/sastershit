@@ -85,16 +85,12 @@ function status_class($V_status) {
         return 'badge-soft-info';
     } elseif ($V_status == 'Forwarded to PCF') {
         return 'badge-soft-info';
-    } elseif ($V_status == 'Under MDR Review') {
-        return 'badge-soft-warning';
     } elseif ($V_status == 'Under Review') {
         return 'badge-soft-info';
     } elseif ($V_status == 'Verified') {
         return 'badge-soft-primary';
     } elseif ($V_status == 'Referred to PHO') {
         return 'badge-soft-danger';
-    } elseif ($V_status == 'Under PHO Review') {
-        return 'badge-soft-warning';
     } elseif ($V_status == 'Ongoing Response' || $V_status == 'Responding') {
         return 'badge-soft-orange';
     } elseif ($V_status == 'Resolved') {
@@ -200,7 +196,7 @@ function can_view_assistance($V_role) {
 // default to NOT credited (fails safe), and Pending/Reviewed/Returned/Dismissed
 // never count. Returns the most recent credited incident, or null.
 function credited_incident_statuses() {
-    return ['Forwarded to PCF', 'Under MDR Review', 'Verified', 'Responding', 'Referred to PHO', 'Under PHO Review', 'Resolved'];
+    return ['Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO', 'Resolved'];
 }
 
 // The single source of truth for which center statuses are considered operational
@@ -525,11 +521,8 @@ function incident_status_label($V_status, $V_municipality = '') {
         if ($V_municipality === 'Ibajay')  return 'Forwarded to MDR-Ibajay';
         return 'Forwarded to Municipal (MDR)';
     }
-    if ($V_status === 'Under MDR Review') {
-        return 'Under Municipal (MDR) Review';
-    }
-    if ($V_status === 'Under PHO Review') {
-        return 'Under Provincial (PDR) Review';
+    if ($V_status === 'Verified') {
+        return 'Accepted';
     }
     return $V_status;
 }
@@ -1015,9 +1008,7 @@ function status_display($V_status) {
         'Forwarded to PCF' => 'Forward to MDR',
         'Referred to PHO'  => '→ PRVCL',
         'Forwarded to PHO' => '→ PRVCL',
-        // Display-only: PDRRMO-friendly wording on the actual status value
-        // ('Under PHO Review' is still used byte-for-byte for logic).
-        'Under PHO Review' => 'Under Provincial (PDR) Review',
+        'Verified'         => 'Accepted',
     ];
     return $map[$V_status] ?? $V_status;
 }

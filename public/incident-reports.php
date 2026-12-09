@@ -38,7 +38,7 @@ if ($V_role == 'barangay') {
     }
 }
 if ($V_role == 'pcf') {
-    $V_where .= " AND incident_reports.status IN ('Forwarded to PCF','Under MDR Review','Verified','Responding','Referred to PHO','Under PHO Review','Resolved','Dismissed')";
+    $V_where .= " AND incident_reports.status IN ('Forwarded to PCF','Verified','Responding','Referred to PHO','Resolved','Dismissed')";
 }
 
 // Municipality filter for admin roles (forces municipality for MDR sub-roles)
@@ -70,9 +70,9 @@ mysqli_stmt_execute($ReportStmt);
 $ReportResult = mysqli_stmt_get_result($ReportStmt);
 
 $V_statuses = ['Pending', 'Reviewed', 'Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'];
-// Municipal acts on the intermediate MDR/PHO stages, so only they see them as filters.
+// Municipal sees only the statuses it can act on.
 if (can_manage_status($V_role)) {
-    $V_statuses = ['Forwarded to PCF', 'Under MDR Review', 'Verified', 'Responding', 'Under PHO Review', 'Referred to PHO', 'Resolved', 'Dismissed'];
+    $V_statuses = ['Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'];
 }
 
 // Disaster types from DB — always in sync with active types.
@@ -384,7 +384,11 @@ if ($V_mayor_muni !== null) {
                                 <span class="soft-badge <?php echo road_status_class($V_road_status); ?>"><?php echo h($V_road_status); ?></span>
                             </td>
                             <td>
+                                <?php $V_is_new = ($V_role === 'pcf' && $row['status'] === 'Forwarded to PCF' && empty($row['mdr_seen_at'])); ?>
                                 <span class="soft-badge <?php echo status_class($row['status']); ?>"><?php echo h(status_display($row['status'])); ?></span>
+                                <?php if ($V_is_new) { ?>
+                                    <span class="soft-badge badge-soft-danger ms-1" data-new-badge-for="<?php echo (int)$row['id']; ?>">NEW</span>
+                                <?php } ?>
                                 <?php if (!empty($row['pin_outside_area'] ?? 0)) { ?>
                                     <span class="soft-badge badge-soft-warning" title="The reported pin is outside the barangay boundary and was flagged for review.">Pin Outside</span>
                                 <?php } ?>
@@ -396,7 +400,7 @@ if ($V_mayor_muni !== null) {
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li>
-                                            <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#<?php echo h($V_modal_id); ?>">
+                                            <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#<?php echo h($V_modal_id); ?>"<?php if ($V_is_new) { ?> data-mark-seen-report="<?php echo (int)$row['id']; ?>"<?php } ?>>
                                                 View Details
                                             </button>
                                         </li>
@@ -449,30 +453,20 @@ if ($V_mayor_muni !== null) {
                                                 <li>
                                                     <a class="dropdown-item text-primary" href="edit-incident-report.php?id=<?php echo (int)$row['id']; ?>">Edit</a>
                                                 </li>
-                                            <?php } elseif (can_manage_status($V_role) && $row['status'] === 'Forwarded to PCF') { ?>
+                                            <?php } elseif ($V_role === 'pcf' && in_array($row['status'], ['Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO'])) { ?>
                                             <li><hr class="dropdown-divider"></li>
-                                            <li>
-                                                <form action="../app/reports/update-status.php" method="post" class="m-0">
-                                            <?php echo csrf_field(); ?>
-                                                    <input type="hidden" name="report_id" value="<?php echo (int)$row['id']; ?>">
-                                                    <input type="hidden" name="status" value="Under MDR Review">
-                                                    <input type="hidden" name="return_page" value="incident-reports.php">
-                                                    <input type="hidden" name="remarks" value="Report acknowledged and under MDR review.">
-                                                    <button type="submit" class="dropdown-item text-warning">Acknowledge / Start Review</button>
-                                                </form>
-                                            </li>
-                                        <?php } elseif (can_manage_status($V_role) && in_array($row['status'], ['Under MDR Review', 'Verified', 'Responding', 'Referred to PHO'])) { ?>
-                                            <li><hr class="dropdown-divider"></li>
+                                            <?php if ($row['status'] === 'Forwarded to PCF') { ?>
                                             <li>
                                                 <form action="../app/reports/update-status.php" method="post" class="m-0">
                                             <?php echo csrf_field(); ?>
                                                     <input type="hidden" name="report_id" value="<?php echo (int)$row['id']; ?>">
                                                     <input type="hidden" name="status" value="Verified">
                                                     <input type="hidden" name="return_page" value="incident-reports.php">
-                                                    <input type="hidden" name="remarks" value="Report verified.">
-                                                    <button type="submit" class="dropdown-item text-success">Verify</button>
+                                                    <input type="hidden" name="remarks" value="Report accepted.">
+                                                    <button type="submit" class="dropdown-item text-success">Accept</button>
                                                 </form>
                                             </li>
+                                            <?php } ?>
                                             <li>
                                                 <form action="../app/reports/update-status.php" method="post" class="m-0">
                                             <?php echo csrf_field(); ?>
@@ -487,12 +481,23 @@ if ($V_mayor_muni !== null) {
                                                 <form action="../app/reports/update-status.php" method="post" class="m-0">
                                             <?php echo csrf_field(); ?>
                                                     <input type="hidden" name="report_id" value="<?php echo (int)$row['id']; ?>">
+                                                    <input type="hidden" name="status" value="Resolved">
+                                                    <input type="hidden" name="return_page" value="incident-reports.php">
+                                                    <input type="hidden" name="remarks" value="Report resolved.">
+                                                    <button type="submit" class="dropdown-item text-success">Resolve</button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form action="../app/reports/update-status.php" method="post" class="m-0">
+                                            <?php echo csrf_field(); ?>
+                                                    <input type="hidden" name="report_id" value="<?php echo (int)$row['id']; ?>">
                                                     <input type="hidden" name="status" value="Dismissed">
                                                     <input type="hidden" name="return_page" value="incident-reports.php">
                                                     <input type="hidden" name="remarks" value="Report dismissed.">
                                                     <button type="submit" class="dropdown-item text-danger">Dismiss</button>
                                                 </form>
                                             </li>
+                                            <?php if ($row['status'] !== 'Referred to PHO') { ?>
                                             <li>
                                                 <form action="../app/reports/update-status.php" method="post" class="m-0">
                                             <?php echo csrf_field(); ?>
@@ -503,6 +508,7 @@ if ($V_mayor_muni !== null) {
                                                     <button type="submit" class="dropdown-item text-warning">Send to Provincial</button>
                                                 </form>
                                             </li>
+                                            <?php } ?>
                                         <?php } ?>
                                     </ul>
                                 </div>
@@ -525,6 +531,23 @@ if ($V_mayor_muni !== null) {
 <?php echo $V_modal_html; ?>
 
 <script>
+document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-mark-seen-report]');
+    if (!btn || btn.dataset.markSeenBusy) return;
+    btn.dataset.markSeenBusy = '1';
+    var id = btn.getAttribute('data-mark-seen-report');
+    fetch('../api/mark_report_seen.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({report_id: Number(id), csrf_token: <?php echo json_encode(csrf_token()); ?>})
+    }).then(function (r) { return r.json(); }).then(function (data) {
+        if (data.success) {
+            document.querySelectorAll('[data-new-badge-for="' + id + '"]').forEach(function (b) { b.remove(); });
+            btn.removeAttribute('data-mark-seen-report');
+        }
+    }).catch(function () {});
+});
+
 function runIncidentFilter() {
     var query  = document.getElementById('incidentSearch').value.toLowerCase().trim();
     var status = document.getElementById('incidentStatusFilter').value.toLowerCase();

@@ -232,6 +232,19 @@ class IncidentService {
     }
   }
 
+  static Future<Map<String, dynamic>> markReportSeen({
+    required int reportId,
+    required int userId,
+  }) async {
+    return ApiService.postJson(
+      url: '${ApiConfig.baseUrl}/mark_report_seen.php',
+      body: {
+        'report_id': reportId,
+        'user_id': userId,
+      },
+    );
+  }
+
   static Future<Map<String, dynamic>> getReports({
     required String role,
     int? barangayId,

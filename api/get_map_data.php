@@ -110,10 +110,10 @@ if ($role === 'barangay' || $role === 'brgy') {
     if ($barangay_id !== null && $barangay_id !== '') { $where .= " AND incident_reports.barangay_id = ?"; $params[] = (int)$barangay_id; $types .= 'i'; }
 }
 if ($role === 'pho') {
-    $where .= " AND (incident_reports.referred_to_pho = 1 OR incident_reports.status IN ('Referred to PHO','Under PHO Review','Forwarded to PHO','Forwarded to PCF','Under MDR Review','Verified','Responding'))";
+    $where .= " AND (incident_reports.referred_to_pho = 1 OR incident_reports.status IN ('Referred to PHO','Forwarded to PHO','Forwarded to PCF','Verified','Responding'))";
 }
 if ($role === 'pcf') {
-    $where .= " AND incident_reports.status IN ('Forwarded to PCF','Under MDR Review','Verified','Responding','Referred to PHO','Under PHO Review','Resolved','Dismissed')";
+    $where .= " AND incident_reports.status IN ('Forwarded to PCF','Verified','Responding','Referred to PHO','Resolved','Dismissed')";
 }
 if ($municipality_filter !== '') {
     $where .= " AND barangays.municipality = '" . mysqli_real_escape_string($connection, $municipality_filter) . "'";

@@ -158,11 +158,11 @@ if ($V_role === 'barangay' && $V_barangay_id_session > 0) {
         $V_incident_where .= " AND b.municipality = '$V_muni_escaped'";
     }
     if ($V_role === 'pcf') {
-        $V_incident_where .= " AND ir.status IN ('Forwarded to PCF','Under MDR Review','Verified','Responding','Referred to PHO','Under PHO Review','Resolved','Dismissed')";
+        $V_incident_where .= " AND ir.status IN ('Forwarded to PCF','Verified','Responding','Referred to PHO','Resolved','Dismissed')";
     } elseif ($V_role === 'pho') {
         // Governor map: PHO pipeline (red) + MDR-level statuses (orange layer),
         // mirroring the app's "Forwarded to MDR" toggle.
-        $V_incident_where .= " AND (ir.referred_to_pho = 1 OR ir.status IN ('Referred to PHO','Under PHO Review','Forwarded to PHO','Forwarded to PCF','Under MDR Review','Verified','Responding'))";
+        $V_incident_where .= " AND (ir.referred_to_pho = 1 OR ir.status IN ('Referred to PHO','Forwarded to PHO','Forwarded to PCF','Verified','Responding'))";
     }
 }
 
@@ -613,7 +613,7 @@ var layerVisibility = { halls: true, evacuation: true, pcf: true, incidents: tru
 
 /* MDR-level statuses shown in the optional orange "Forwarded to MDR" layer
    (Governor/pho only) — mirrors map_view_screen.dart's _mdrStatuses. */
-var MDR_STATUSES = ['Forwarded to PCF', 'Under MDR Review', 'Verified', 'Responding'];
+var MDR_STATUSES = ['Forwarded to PCF', 'Verified', 'Responding'];
 var isPhoRole = V_userRole === 'pho';
 
 /* Use the site theme color for the map shapes/markers so they match the

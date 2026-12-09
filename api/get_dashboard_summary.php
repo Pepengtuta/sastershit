@@ -208,9 +208,9 @@ if ($role === 'pho') {
     $governor_province_wide = ($sub_role === 'governor');
     if (!$governor_province_wide) {
         if ($has_referred_to_pho) {
-            add_condition($conditions, $params, $types, "(incident_reports.referred_to_pho = 1 OR incident_reports.status IN ('Referred to PHO', 'Under PHO Review', 'Forwarded to PHO'))");
+            add_condition($conditions, $params, $types, "(incident_reports.referred_to_pho = 1 OR incident_reports.status IN ('Referred to PHO', 'Forwarded to PHO'))");
         } else {
-            add_condition($conditions, $params, $types, "incident_reports.status IN ('Referred to PHO', 'Under PHO Review', 'Forwarded to PHO')");
+            add_condition($conditions, $params, $types, "incident_reports.status IN ('Referred to PHO', 'Forwarded to PHO')");
         }
     }
     $scope_label = $governor_province_wide ? 'Province-wide' : 'Provincial Referred Reports';
@@ -219,7 +219,7 @@ if ($role === 'pho') {
 if ($role === 'pcf') {
     $mayor_muni_wide = ($db_sub_role === 'mayor_kalibo' || $db_sub_role === 'mayor_ibajay');
     if (!$mayor_muni_wide) {
-        add_condition($conditions, $params, $types, "incident_reports.status IN ('Forwarded to PCF','Under MDR Review','Verified','Responding','Referred to PHO','Under PHO Review','Resolved','Dismissed')");
+        add_condition($conditions, $params, $types, "incident_reports.status IN ('Forwarded to PCF','Verified','Responding','Referred to PHO','Resolved','Dismissed')");
     }
     // Mayors widen to every non-dismissed municipal report (barangay-level
     // included); the municipality filter below already scopes them to their town.
@@ -245,9 +245,9 @@ $where_sql = implode(' AND ', $conditions);
 $total_reports = run_count_query($connection, $where_sql, $types, $params);
 $pending = run_count_query($connection, $where_sql, $types, $params, " AND LOWER(COALESCE(incident_reports.status, '')) LIKE '%pending%'");
 
-$pho_condition = " AND incident_reports.status IN ('Referred to PHO', 'Under PHO Review', 'Forwarded to PHO')";
+$pho_condition = " AND incident_reports.status IN ('Referred to PHO', 'Forwarded to PHO')";
 if ($has_referred_to_pho) {
-    $pho_condition = " AND (incident_reports.referred_to_pho = 1 OR incident_reports.status IN ('Referred to PHO', 'Under PHO Review', 'Forwarded to PHO'))";
+    $pho_condition = " AND (incident_reports.referred_to_pho = 1 OR incident_reports.status IN ('Referred to PHO', 'Forwarded to PHO'))";
 }
 $forwarded_to_pho = run_count_query($connection, $where_sql, $types, $params, $pho_condition);
 $evacuation_centers = run_ec_count($connection, $role, $barangay_id, $municipality);

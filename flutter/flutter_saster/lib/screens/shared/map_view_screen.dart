@@ -67,7 +67,6 @@ class _MapViewScreenState extends State<MapViewScreen>
 
   static const Set<String> _mdrStatuses = {
     'Forwarded to PCF',
-    'Under MDR Review',
     'Verified',
     'Responding',
   };

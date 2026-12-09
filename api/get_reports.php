@@ -79,7 +79,7 @@ if ($role === 'pho') {
         // dismissed, windowed to the evidence card's month/year below.
         $where = "WHERE LOWER(COALESCE(incident_reports.status, '')) NOT LIKE '%dismiss%'";
     } else {
-        $where = "WHERE (incident_reports.referred_to_pho = 1 OR incident_reports.status IN ('Referred to PHO','Under PHO Review','Forwarded to PHO'))";
+        $where = "WHERE (incident_reports.referred_to_pho = 1 OR incident_reports.status IN ('Referred to PHO','Forwarded to PHO'))";
     }
 }
 if ($role === 'pcf') {
@@ -88,7 +88,7 @@ if ($role === 'pcf') {
         // month/year window (municipality is forced by the sub_role override).
         $where = "WHERE LOWER(COALESCE(incident_reports.status, '')) NOT LIKE '%dismiss%'";
     } else {
-        $where = "WHERE incident_reports.status IN ('Forwarded to PCF','Under MDR Review','Verified','Responding','Referred to PHO','Under PHO Review','Resolved','Dismissed')";
+        $where = "WHERE incident_reports.status IN ('Forwarded to PCF','Verified','Responding','Referred to PHO','Resolved','Dismissed')";
     }
 }
 if ($mayor_scope_active && $barangay_id !== null && $barangay_id !== '') {
@@ -136,7 +136,9 @@ $incident_datetime_select = column_exists($connection, 'incident_reports', 'inci
 $assistance_select = column_exists($connection, 'incident_reports', 'assistance_needed') ? "incident_reports.assistance_needed," : "NULL AS assistance_needed,";
 $evac_hh_select = column_exists($connection, 'incident_reports', 'evac_households') ? "incident_reports.evac_households, incident_reports.evac_adults, incident_reports.evac_children, incident_reports.evac_members," : "0 AS evac_households, 0 AS evac_adults, 0 AS evac_children, 0 AS evac_members,";
 $road_select = column_exists($connection, 'incident_reports', 'road_status') ? "incident_reports.road_status, incident_reports.road_blockage_causes, incident_reports.road_location," : "NULL AS road_status, NULL AS road_blockage_causes, NULL AS road_location,";
-$query = "SELECT incident_reports.id, incident_reports.user_id, incident_reports.barangay_id, barangays.name AS barangay_name, barangays.municipality AS municipality, users.name AS creator_name, incident_reports.disaster_type, incident_reports.evacuation_needed, incident_reports.evacuation_center_id, evacuation_centers.center_name AS evacuation_center_name, $incident_datetime_select $assistance_select $evac_hh_select $road_select incident_reports.description, incident_reports.exact_location, incident_reports.latitude, incident_reports.longitude, incident_reports.affected_people, incident_reports.injured, incident_reports.dead, incident_reports.missing, incident_reports.status, incident_reports.referred_to_pho, incident_reports.created_at FROM incident_reports LEFT JOIN barangays ON incident_reports.barangay_id=barangays.id LEFT JOIN evacuation_centers ON incident_reports.evacuation_center_id=evacuation_centers.id LEFT JOIN users ON incident_reports.user_id=users.id $where ORDER BY incident_reports.created_at DESC";
+$mdr_seen_select = column_exists($connection, 'incident_reports', 'mdr_seen_at') ? "incident_reports.mdr_seen_at, incident_reports.mdr_seen_by," : "NULL AS mdr_seen_at, NULL AS mdr_seen_by,";
+$pdr_seen_select = column_exists($connection, 'incident_reports', 'pdr_seen_at') ? "incident_reports.pdr_seen_at, incident_reports.pdr_seen_by," : "NULL AS pdr_seen_at, NULL AS pdr_seen_by,";
+$query = "SELECT incident_reports.id, incident_reports.user_id, incident_reports.barangay_id, barangays.name AS barangay_name, barangays.municipality AS municipality, users.name AS creator_name, incident_reports.disaster_type, incident_reports.evacuation_needed, incident_reports.evacuation_center_id, evacuation_centers.center_name AS evacuation_center_name, $incident_datetime_select $assistance_select $evac_hh_select $road_select $mdr_seen_select $pdr_seen_select incident_reports.description, incident_reports.exact_location, incident_reports.latitude, incident_reports.longitude, incident_reports.affected_people, incident_reports.injured, incident_reports.dead, incident_reports.missing, incident_reports.status, incident_reports.referred_to_pho, incident_reports.created_at FROM incident_reports LEFT JOIN barangays ON incident_reports.barangay_id=barangays.id LEFT JOIN evacuation_centers ON incident_reports.evacuation_center_id=evacuation_centers.id LEFT JOIN users ON incident_reports.user_id=users.id $where ORDER BY incident_reports.created_at DESC";
 $stmt = mysqli_prepare($connection, $query);
 // FIX: generic error message (was leaking mysqli_error()).
 if (!$stmt) send_response(false, "Could not load reports. Please try again.");
@@ -145,13 +147,16 @@ mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $data = [];
 while ($row = mysqli_fetch_assoc($result)) {
+    $is_new = false;
+    if ($role === 'pcf' && $row["status"] === 'Forwarded to PCF' && empty($row["mdr_seen_at"])) $is_new = true;
+    if ($role === 'pho' && in_array($row["status"], ['Referred to PHO', 'Forwarded to PHO'], true) && empty($row["pdr_seen_at"])) $is_new = true;
     $data[] = [
         "id"=>(int)$row["id"], "user_id"=>(int)$row["user_id"], "barangay_id"=>(int)$row["barangay_id"], "barangay_name"=>$row["barangay_name"], "municipality"=>$row["municipality"], "creator_name"=>$row["creator_name"],
         "disaster_type"=>$row["disaster_type"], "evacuation_needed"=>$row["evacuation_needed"], "evacuation_center_id"=>$row["evacuation_center_id"] !== null ? (int)$row["evacuation_center_id"] : null, "evacuation_center_name"=>$row["evacuation_center_name"],
         "evac_households"=>(int)($row["evac_households"] ?? 0), "evac_adults"=>(int)($row["evac_adults"] ?? 0), "evac_children"=>(int)($row["evac_children"] ?? 0), "evac_members"=>(int)($row["evac_members"] ?? 0),
         "incident_datetime"=>$row["incident_datetime"], "assistance_needed"=>$row["assistance_needed"], "description"=>$row["description"], "exact_location"=>$row["exact_location"], "latitude"=>$row["latitude"], "longitude"=>$row["longitude"],
         "road_status"=>$row["road_status"], "road_blockage_causes"=>$row["road_blockage_causes"], "road_location"=>$row["road_location"],
-        "affected_people"=>(int)$row["affected_people"], "injured"=>(int)$row["injured"], "dead"=>(int)$row["dead"], "missing"=>(int)$row["missing"], "status"=>$row["status"], "referred_to_pho"=>(int)$row["referred_to_pho"], "created_at"=>$row["created_at"]
+        "affected_people"=>(int)$row["affected_people"], "injured"=>(int)$row["injured"], "dead"=>(int)$row["dead"], "missing"=>(int)$row["missing"], "status"=>$row["status"], "referred_to_pho"=>(int)$row["referred_to_pho"], "is_new"=>$is_new, "mdr_seen_at"=>$row["mdr_seen_at"], "mdr_seen_by"=>$row["mdr_seen_by"] !== null ? (int)$row["mdr_seen_by"] : null, "pdr_seen_at"=>$row["pdr_seen_at"], "pdr_seen_by"=>$row["pdr_seen_by"] !== null ? (int)$row["pdr_seen_by"] : null, "created_at"=>$row["created_at"]
     ];
 }
 send_response(true, "Reports loaded successfully.", $data);

@@ -128,9 +128,7 @@ class _HealthReportsScreenState extends State<HealthReportsScreen> {
       status: status,
       remarks: status == 'Resolved'
           ? 'Health report resolved from mobile app.'
-          : (status == 'Under PHO Review'
-              ? 'Provincial acknowledged this referred report from mobile app.'
-              : 'Provincial is responding from mobile app.'),
+          : 'Provincial is responding from mobile app.',
     );
 
     if (!mounted) return;
@@ -148,32 +146,38 @@ class _HealthReportsScreenState extends State<HealthReportsScreen> {
     }
   }
 
+  void _showDetails(Map<String, dynamic> report) {
+    final status = report['status']?.toString().toLowerCase() ?? '';
+    final isUnseen = (status == 'referred to pho' || status == 'forwarded to pho') &&
+        (report['pdr_seen_at'] == null || report['pdr_seen_at'].toString().trim().isEmpty);
+    final reportId = int.tryParse(report['id']?.toString() ?? '') ?? 0;
+    final userId = AuthService.currentUserId;
+    if (isUnseen && !AuthService.isReadOnlyObserver && reportId > 0 && userId != null) {
+      setState(() {
+        report['pdr_seen_at'] = DateTime.now().toIso8601String();
+        report['is_new'] = false;
+      });
+      IncidentService.markReportSeen(reportId: reportId, userId: userId);
+    }
+    showReportDetailsSheet(context, report);
+  }
+
   List<Widget> _buildActions(Map<String, dynamic> report) {
     final status = report['status']?.toString().toLowerCase() ?? '';
+    final isNew = (status == 'referred to pho' || status == 'forwarded to pho') &&
+        (report['pdr_seen_at'] == null || report['pdr_seen_at'].toString().trim().isEmpty);
     return [
+      if (isNew && !AuthService.isReadOnlyObserver) const AwaitingReviewChip(),
       AppButton(
         text: 'View Details',
         icon: Icons.visibility_outlined,
         fullWidth: false,
         backgroundColor: AppColors.darkRed,
-        onPressed: () => showReportDetailsSheet(context, report),
+        onPressed: () => _showDetails(report),
       ),
       if (!AuthService.isReadOnlyObserver) ...[
-        // PHO review gate: a freshly referred report must be acknowledged
-        // ('Under PHO Review') before Respond / Resolve appear.
-        if (status == 'referred to pho' || status == 'forwarded to pho') ...[
-          const AwaitingReviewChip(label: 'Awaiting PDR Review'),
-          AppButton(
-            text: 'Acknowledge / Start Review',
-            icon: Icons.playlist_add_check_outlined,
-            fullWidth: false,
-            backgroundColor: AppColors.primaryOrange,
-            onPressed: () => updateReport(report, 'Under PHO Review'),
-          ),
-        ] else ...[
-          AppButton(text: 'Respond', fullWidth: false, backgroundColor: AppColors.primaryBlue, onPressed: () => updateReport(report, 'Responding')),
-          AppButton(text: 'Resolve', fullWidth: false, backgroundColor: AppColors.successGreen, onPressed: () => updateReport(report, 'Resolved')),
-        ],
+        AppButton(text: 'Respond', fullWidth: false, backgroundColor: AppColors.primaryBlue, onPressed: () => updateReport(report, 'Responding')),
+        AppButton(text: 'Resolve', fullWidth: false, backgroundColor: AppColors.successGreen, onPressed: () => updateReport(report, 'Resolved')),
       ],
     ];
   }
@@ -218,7 +222,7 @@ class _HealthReportsScreenState extends State<HealthReportsScreen> {
           statusFilter: statusFilter,
           typeFilter: typeFilter,
           dateFilter: dateFilter,
-          statusOptions: const ['All', 'Pending', 'Verified', 'Responding', 'Under PHO Review', 'Referred to PHO', 'Resolved', 'Dismissed'],
+          statusOptions: const ['All', 'Pending', 'Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'],
           onSearchChanged: (val) => setState(() => searchQuery = val),
           onStatusChanged: (val) => setState(() => statusFilter = val ?? 'All'),
           onTypeChanged: (val) => setState(() => typeFilter = val ?? 'All'),

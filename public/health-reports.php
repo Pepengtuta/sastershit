@@ -39,7 +39,7 @@ if ($V_health_stmt) {
     $ReportResult = false;
 }
 
-$V_statuses = ['Pending', 'Verified', 'Responding', 'Under PHO Review', 'Referred to PHO', 'Resolved', 'Dismissed'];
+$V_statuses = ['Pending', 'Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'];
 // Disaster types from DB — always in sync with active types (Typhoon, Storm
 // Surge, Disease Outbreak, etc.), matching the incident-reports filter.
 $V_types    = [];
@@ -302,7 +302,13 @@ if (!function_exists('report_number')) {
                                     <br><small class="text-muted"><?php echo h($row['center_name']); ?></small>
                                 <?php } ?>
                             </td>
-                            <td><span class="soft-badge <?php echo status_class($row['status']); ?>"><?php echo h(status_display($row['status'])); ?></span></td>
+                            <td>
+                                <?php $V_is_new = in_array($row['status'], ['Referred to PHO', 'Forwarded to PHO']) && empty($row['pdr_seen_at'] ?? null); ?>
+                                <span class="soft-badge <?php echo status_class($row['status']); ?>"><?php echo h(status_display($row['status'])); ?></span>
+                                <?php if ($V_is_new) { ?>
+                                    <span class="soft-badge badge-soft-danger ms-1" data-new-badge-for="<?php echo (int)$row['id']; ?>">NEW</span>
+                                <?php } ?>
+                            </td>
                             <td class="health-action-cell">
                                 <?php if ($_SESSION['role'] == 'pho' && !is_readonly_role($_SESSION['role'] ?? '', $_SESSION['sub_role'] ?? '')) { ?>
                                     <div class="dropdown">
@@ -311,48 +317,35 @@ if (!function_exists('report_number')) {
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end">
                                             <li>
-                                                <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#<?php echo h($V_modal_id); ?>">
+                                                <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#<?php echo h($V_modal_id); ?>"<?php if ($V_is_new) { ?> data-mark-seen-report="<?php echo (int)$row['id']; ?>"<?php } ?>>
                                                     View Details
                                                 </button>
                                             </li>
                                             <li><hr class="dropdown-divider"></li>
-                                            <?php if ($row['status'] === 'Referred to PHO' || $row['status'] === 'Forwarded to PHO') { ?>
-                                                <li>
-                                                    <form action="../app/reports/update-status.php" method="post" class="m-0">
+                                            <li>
+                                                <form action="../app/reports/update-status.php" method="post" class="m-0">
                     <?php echo csrf_field(); ?>
-                                                        <input type="hidden" name="report_id" value="<?php echo (int)$row['id']; ?>">
-                                                        <input type="hidden" name="status" value="Under PHO Review">
-                                                        <input type="hidden" name="return_page" value="health-reports.php">
-                                                        <input type="hidden" name="remarks" value="Provincial acknowledged this referred report.">
-                                                        <button type="submit" class="dropdown-item text-warning">Acknowledge / Start Review</button>
-                                                    </form>
-                                                </li>
-                                            <?php } else { ?>
-                                                <li>
-                                                    <form action="../app/reports/update-status.php" method="post" class="m-0">
+                                                    <input type="hidden" name="report_id" value="<?php echo (int)$row['id']; ?>">
+                                                    <input type="hidden" name="status" value="Responding">
+                                                    <input type="hidden" name="return_page" value="health-reports.php">
+                                                    <input type="hidden" name="remarks" value="Provincial is responding to this referred report.">
+                                                    <button type="submit" class="dropdown-item text-primary">Respond</button>
+                                                </form>
+                                            </li>
+                                            <li>
+                                                <form action="../app/reports/update-status.php" method="post" class="m-0">
                     <?php echo csrf_field(); ?>
-                                                        <input type="hidden" name="report_id" value="<?php echo (int)$row['id']; ?>">
-                                                        <input type="hidden" name="status" value="Responding">
-                                                        <input type="hidden" name="return_page" value="health-reports.php">
-                                                        <input type="hidden" name="remarks" value="Provincial is responding to this referred report.">
-                                                        <button type="submit" class="dropdown-item text-primary">Respond</button>
-                                                    </form>
-                                                </li>
-                                                <li>
-                                                    <form action="../app/reports/update-status.php" method="post" class="m-0">
-                    <?php echo csrf_field(); ?>
-                                                        <input type="hidden" name="report_id" value="<?php echo (int)$row['id']; ?>">
-                                                        <input type="hidden" name="status" value="Resolved">
-                                                        <input type="hidden" name="return_page" value="health-reports.php">
-                                                        <input type="hidden" name="remarks" value="Provincial marked this referred report as resolved.">
-                                                        <button type="submit" class="dropdown-item text-success">Resolve</button>
-                                                    </form>
-                                                </li>
-                                            <?php } ?>
+                                                    <input type="hidden" name="report_id" value="<?php echo (int)$row['id']; ?>">
+                                                    <input type="hidden" name="status" value="Resolved">
+                                                    <input type="hidden" name="return_page" value="health-reports.php">
+                                                    <input type="hidden" name="remarks" value="Provincial marked this referred report as resolved.">
+                                                    <button type="submit" class="dropdown-item text-success">Resolve</button>
+                                                </form>
+                                            </li>
                                         </ul>
                                     </div>
                                 <?php } else { ?>
-                                    <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="modal" data-bs-target="#<?php echo h($V_modal_id); ?>">View</button>
+                                    <button class="btn btn-sm btn-outline-dark" type="button" data-bs-toggle="modal" data-bs-target="#<?php echo h($V_modal_id); ?>"<?php if ($V_is_new) { ?> data-mark-seen-report="<?php echo (int)$row['id']; ?>"<?php } ?>>View</button>
                                 <?php } ?>
                             </td>
                         </tr>
@@ -373,6 +366,23 @@ if (!function_exists('report_number')) {
 <?php echo $V_modal_html; ?>
 
 <script>
+document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-mark-seen-report]');
+    if (!btn || btn.dataset.markSeenBusy) return;
+    btn.dataset.markSeenBusy = '1';
+    var id = btn.getAttribute('data-mark-seen-report');
+    fetch('../api/mark_report_seen.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({report_id: Number(id), csrf_token: <?php echo json_encode(csrf_token()); ?>})
+    }).then(function (r) { return r.json(); }).then(function (data) {
+        if (data.success) {
+            document.querySelectorAll('[data-new-badge-for="' + id + '"]').forEach(function (b) { b.remove(); });
+            btn.removeAttribute('data-mark-seen-report');
+        }
+    }).catch(function () {});
+});
+
 function runHealthFilter() {
     var query  = document.getElementById('healthSearch').value.toLowerCase().trim();
     var status = document.getElementById('healthStatusFilter').value.toLowerCase();

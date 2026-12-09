@@ -28,8 +28,8 @@ if ($report_id <= 0 || $user_id <= 0 || $status === '') {
 // Normalize legacy label.
 if ($status === 'Forwarded to PHO') $status = 'Referred to PHO';
 
-// FIX: only allow known status values (same list the web app already enforces).
-$allowed_statuses = ['Pending','Reviewed','Forwarded to PCF','Under MDR Review','Verified','Responding','Referred to PHO','Under PHO Review','Resolved','Dismissed'];
+// Only allow known status values.
+$allowed_statuses = ['Reviewed','Forwarded to PCF','Verified','Responding','Referred to PHO','Resolved','Dismissed'];
 if (!in_array($status, $allowed_statuses, true)) {
     send_response(false, "Invalid status value.");
 }
@@ -74,6 +74,13 @@ if ($actor_role === 'barangay' && $actor_sub_role === 'captain') {
     send_response(false, "Only Chairmen can update report status.");
 }
 
+if ($actor_role === 'pcf' && !in_array($status, ['Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'], true)) {
+    send_response(false, "Municipal can only accept, respond to, refer, resolve, or dismiss reports.");
+}
+if ($actor_role === 'pho' && !in_array($status, ['Responding', 'Resolved'], true)) {
+    send_response(false, "Provincial can only respond to or resolve referred reports.");
+}
+
 // Get current status and confirm the report exists.
 $old = null;
 $old_stmt = mysqli_prepare($connection, "SELECT status FROM incident_reports WHERE id = ? LIMIT 1");
@@ -87,37 +94,42 @@ if ($old === null) {
     send_response(false, "Report not found.");
 }
 
-// MDR review gate: a report still at 'Forwarded to PCF' has not been
-// acknowledged. Municipal may only acknowledge it first ('Under MDR Review');
-// Verify / Respond / Dismiss / Refer Provincial all require prior acknowledgment.
-if ($actor_role === 'pcf') {
-    if ($status === 'Under MDR Review' && $old !== 'Forwarded to PCF') {
-        send_response(false, "This report is not awaiting acknowledgment and cannot be marked Under MDR Review.");
-    }
-    if ($old === 'Forwarded to PCF' && $status !== 'Under MDR Review') {
-        send_response(false, "Acknowledge this report before acting on it.");
-    }
+// Municipal and Provincial may act directly on reports in their queue.
+if ($actor_role === 'pcf' && !in_array($old, ['Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'], true)) {
+    send_response(false, "This report is not in the municipal queue.");
 }
-
-// PHO review gate: mirrors the MDR gate. A referred report must be
-// acknowledged ('Under PHO Review', with legacy 'Forwarded to PHO' as a
-// valid ack source) before Respond / Resolve are allowed.
-if ($actor_role === 'pho') {
-    $awaiting_pho = ($old === 'Referred to PHO' || $old === 'Forwarded to PHO');
-    if ($status === 'Under PHO Review' && !$awaiting_pho) {
-        send_response(false, "This report is not awaiting acknowledgment and cannot be marked Under PHO Review.");
-    }
-    if ($awaiting_pho && $status !== 'Under PHO Review') {
-        send_response(false, "Acknowledge this report before acting on it.");
-    }
+if ($actor_role === 'pho' && !in_array($old, ['Referred to PHO', 'Forwarded to PHO', 'Responding', 'Resolved'], true)) {
+    send_response(false, "This report is not in the provincial queue.");
 }
 
 if ($status === 'Referred to PHO') $referred_to_pho = 1;
 
-$stmt = mysqli_prepare($connection, "UPDATE incident_reports SET status = ?, referred_to_pho = IF(? = 1, 1, referred_to_pho) WHERE id = ?");
+$set = "status = ?";
+$params = [$status];
+$types = "s";
+
+if ($status === 'Referred to PHO') {
+    $set .= ", referred_to_pho = 1, pdr_seen_at = NULL, pdr_seen_by = NULL";
+} elseif ($status === 'Forwarded to PCF') {
+    $set .= ", mdr_seen_at = NULL, mdr_seen_by = NULL";
+}
+if ($actor_role === 'pcf') {
+    $set .= ", mdr_seen_at = COALESCE(mdr_seen_at, NOW()), mdr_seen_by = COALESCE(mdr_seen_by, ?)";
+    $params[] = $user_id;
+    $types .= "i";
+}
+if ($actor_role === 'pho') {
+    $set .= ", pdr_seen_at = COALESCE(pdr_seen_at, NOW()), pdr_seen_by = COALESCE(pdr_seen_by, ?)";
+    $params[] = $user_id;
+    $types .= "i";
+}
+$params[] = $report_id;
+$types .= "i";
+
+$stmt = mysqli_prepare($connection, "UPDATE incident_reports SET $set WHERE id = ?");
 // FIX: generic error message (was leaking mysqli_error()).
 if (!$stmt) send_response(false, "Could not update the report. Please try again.");
-mysqli_stmt_bind_param($stmt, "sii", $status, $referred_to_pho, $report_id);
+mysqli_stmt_bind_param($stmt, $types, ...$params);
 if (!mysqli_stmt_execute($stmt)) send_response(false, "Could not update the report. Please try again.");
 
 $log = mysqli_prepare($connection, "INSERT INTO incident_status_logs (incident_report_id, old_status, new_status, remarks, updated_by, created_at) VALUES (?, ?, ?, ?, ?, NOW())");

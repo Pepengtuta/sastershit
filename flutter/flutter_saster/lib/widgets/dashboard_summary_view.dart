@@ -764,8 +764,6 @@ class _StatusBreakdown extends StatelessWidget {
       case 'Referred to PHO':
       case '→ PRVCL':
         return const Color(0xFFD63384);
-      case 'Under PHO Review':
-        return const Color(0xFFFD7E14);
       case 'Resolved':
         return const Color(0xFF198754);
       default:

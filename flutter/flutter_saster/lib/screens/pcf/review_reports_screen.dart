@@ -174,6 +174,18 @@ class _ReviewReportsScreenState extends State<ReviewReportsScreen> {
   }
 
   void showReportDetails(Map<String, dynamic> report) {
+    final status = report['status']?.toString().toLowerCase() ?? '';
+    final isUnseen = status == 'forwarded to pcf' &&
+        (report['mdr_seen_at'] == null || report['mdr_seen_at'].toString().trim().isEmpty);
+    final reportId = int.tryParse(report['id']?.toString() ?? '') ?? 0;
+    final userId = AuthService.currentUserId;
+    if (isUnseen && !AuthService.isReadOnlyObserver && reportId > 0 && userId != null) {
+      setState(() {
+        report['mdr_seen_at'] = DateTime.now().toIso8601String();
+        report['is_new'] = false;
+      });
+      IncidentService.markReportSeen(reportId: reportId, userId: userId);
+    }
     showReportDetailsSheet(context, report);
   }
 
@@ -217,32 +229,13 @@ class _ReviewReportsScreenState extends State<ReviewReportsScreen> {
       ];
     }
 
-    // MDR review gate: a freshly forwarded report has not been acknowledged
-    // yet, so only "Start Review" (plus Details) is available until the
-    // report moves to 'Under MDR Review'.
-    if (status == 'forwarded to pcf') {
-      return [
-        const AwaitingReviewChip(label: 'Awaiting MDR Review'),
-        AppButton(
-          text: 'Acknowledge / Start Review',
-          icon: Icons.playlist_add_check_outlined,
-          fullWidth: false,
-          backgroundColor: AppColors.primaryOrange,
-          onPressed: () => updateReport(report, 'Under MDR Review'),
-        ),
-        AppButton(
-          text: 'Details',
-          icon: Icons.visibility_outlined,
-          fullWidth: false,
-          backgroundColor: AppColors.darkRed,
-          onPressed: () => showReportDetails(report),
-        ),
-      ];
-    }
+    final isNew = status == 'forwarded to pcf' &&
+        (report['mdr_seen_at'] == null || report['mdr_seen_at'].toString().trim().isEmpty);
 
     return [
-      AppButton(text: 'Verify', fullWidth: false, backgroundColor: AppColors.successGreen, onPressed: () => updateReport(report, 'Verified')),
+      if (isNew) const AwaitingReviewChip(),
       AppButton(text: 'Respond', fullWidth: false, backgroundColor: AppColors.primaryBlue, onPressed: () => updateReport(report, 'Responding')),
+      AppButton(text: 'Resolve', fullWidth: false, backgroundColor: AppColors.successGreen, onPressed: () => updateReport(report, 'Resolved')),
       AppButton(text: 'Dismiss', fullWidth: false, backgroundColor: AppColors.textMuted, onPressed: () => updateReport(report, 'Dismissed')),
       AppButton(text: 'Refer Provincial', fullWidth: false, backgroundColor: AppColors.primaryRed, onPressed: () => updateReport(report, 'Referred to PHO', forwardToPho: true)),
       AppButton(text: 'Details', icon: Icons.visibility_outlined, fullWidth: false, backgroundColor: AppColors.darkRed, onPressed: () => showReportDetails(report)),
@@ -294,7 +287,7 @@ class _ReviewReportsScreenState extends State<ReviewReportsScreen> {
           statusFilter: statusFilter,
           typeFilter: typeFilter,
           dateFilter: dateFilter,
-          statusOptions: const ['All', 'Pending', 'Forwarded to PCF', 'Under MDR Review', 'Verified', 'Responding', 'Referred to PHO', 'Under PHO Review', 'Resolved', 'Dismissed'],
+          statusOptions: const ['All', 'Pending', 'Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'],
           onSearchChanged: (val) => setState(() => searchQuery = val),
           onStatusChanged: (val) => setState(() => statusFilter = val ?? 'All'),
           onTypeChanged: (val) => setState(() => typeFilter = val ?? 'All'),

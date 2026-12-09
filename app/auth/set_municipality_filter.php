@@ -3,7 +3,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-require_once "../auth/check_session.php";
+if (!isset($_SESSION['user_id'])) {
+    header("Location: ../../public/login.php");
+    exit;
+}
 
 $role = $_SESSION['role'] ?? '';
 $sub_role = $_SESSION['sub_role'] ?? '';

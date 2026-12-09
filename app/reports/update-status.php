@@ -43,9 +43,9 @@ if (!in_array($V_return_page, $V_allowed_pages)) {
 }
 
     // Chairman can only set: Reviewed, Forwarded to Municipal, Dismissed.
-// Municipal can set: Verified, Responding, Referred to Provincial, Resolved, Dismissed.
+// Municipal can set: Verified (legacy), Responding, Referred to Provincial, Resolved, Dismissed.
 // Provincial can set: Responding, Resolved.
-$V_allowed_status = ['Pending', 'Reviewed', 'Forwarded to PCF', 'Under MDR Review', 'Verified', 'Responding', 'Referred to PHO', 'Under PHO Review', 'Resolved', 'Dismissed'];
+$V_allowed_status = ['Reviewed', 'Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'];
 
 if ($V_report_id <= 0 || !in_array($V_status, $V_allowed_status)) {
     header("Location: ../../public/$V_return_page?error=1");
@@ -54,6 +54,14 @@ if ($V_report_id <= 0 || !in_array($V_status, $V_allowed_status)) {
 
 // Enforce role-specific status transitions.
 if ($V_is_captain && !in_array($V_status, ['Reviewed', 'Forwarded to PCF', 'Dismissed'])) {
+    header("Location: ../../public/$V_return_page?error=1");
+    exit;
+}
+if ($V_is_pcf && !in_array($V_status, ['Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'])) {
+    header("Location: ../../public/$V_return_page?error=1");
+    exit;
+}
+if ($V_is_pho && !in_array($V_status, ['Responding', 'Resolved'])) {
     header("Location: ../../public/$V_return_page?error=1");
     exit;
 }
@@ -72,46 +80,46 @@ if (!$OldRow) {
 
 $V_old_status = $OldRow['status'];
 
-// MDR review gate: a report still at 'Forwarded to PCF' has not been
-// acknowledged. Municipal may only acknowledge it first ('Under MDR Review');
-// Verify / Respond / Dismiss / Send to Provincial all require prior acknowledgment.
-if ($V_is_pcf) {
-    if ($V_status === 'Under MDR Review' && $V_old_status !== 'Forwarded to PCF') {
-        header("Location: ../../public/$V_return_page?error=1");
-        exit;
-    }
-    if ($V_old_status === 'Forwarded to PCF' && $V_status !== 'Under MDR Review') {
-        header("Location: ../../public/$V_return_page?error=1");
-        exit;
-    }
+// Municipal and Provincial may act directly on reports in their queue.
+if ($V_is_pcf && !in_array($V_old_status, ['Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO', 'Resolved', 'Dismissed'])) {
+    header("Location: ../../public/$V_return_page?error=1");
+    exit;
 }
-
-// PHO review gate: mirrors the MDR gate. A referred report must be
-// acknowledged ('Under PHO Review', with legacy 'Forwarded to PHO' as a
-// valid ack source) before Respond / Resolve are allowed.
-if ($V_is_pho) {
-    $V_awaiting_pho = ($V_old_status === 'Referred to PHO' || $V_old_status === 'Forwarded to PHO');
-    if ($V_status === 'Under PHO Review' && !$V_awaiting_pho) {
-        header("Location: ../../public/$V_return_page?error=1");
-        exit;
-    }
-    if ($V_awaiting_pho && $V_status !== 'Under PHO Review') {
-        header("Location: ../../public/$V_return_page?error=1");
-        exit;
-    }
+if ($V_is_pho && !in_array($V_old_status, ['Referred to PHO', 'Forwarded to PHO', 'Responding', 'Resolved'])) {
+    header("Location: ../../public/$V_return_page?error=1");
+    exit;
 }
 
 mysqli_begin_transaction($connection);
 
 try {
-    if ($V_status == 'Referred to PHO') {
-        $UpdateQuery = "UPDATE incident_reports SET status = ?, referred_to_pho = 1 WHERE id = ?";
-    } else {
-        $UpdateQuery = "UPDATE incident_reports SET status = ? WHERE id = ?";
+    $V_set = "status = ?";
+    $V_update_params = [$V_status];
+    $V_update_types = "s";
+
+    if ($V_status === 'Referred to PHO') {
+        $V_set .= ", referred_to_pho = 1, pdr_seen_at = NULL, pdr_seen_by = NULL";
+    } elseif ($V_status === 'Forwarded to PCF') {
+        $V_set .= ", mdr_seen_at = NULL, mdr_seen_by = NULL";
     }
 
+    if ($V_is_pcf) {
+        $V_set .= ", mdr_seen_at = COALESCE(mdr_seen_at, NOW()), mdr_seen_by = COALESCE(mdr_seen_by, ?)";
+        $V_update_params[] = $V_user_id;
+        $V_update_types .= "i";
+    }
+    if ($V_is_pho) {
+        $V_set .= ", pdr_seen_at = COALESCE(pdr_seen_at, NOW()), pdr_seen_by = COALESCE(pdr_seen_by, ?)";
+        $V_update_params[] = $V_user_id;
+        $V_update_types .= "i";
+    }
+
+    $V_update_params[] = $V_report_id;
+    $V_update_types .= "i";
+    $UpdateQuery = "UPDATE incident_reports SET $V_set WHERE id = ?";
+
     $update_stmt = mysqli_prepare($connection, $UpdateQuery);
-    mysqli_stmt_bind_param($update_stmt, "si", $V_status, $V_report_id);
+    mysqli_stmt_bind_param($update_stmt, $V_update_types, ...$V_update_params);
 
     if (!mysqli_stmt_execute($update_stmt)) {
         throw new Exception(mysqli_error($connection));
