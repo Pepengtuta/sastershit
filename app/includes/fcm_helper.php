@@ -129,7 +129,10 @@ function fcm_topics_for_user($connection, $user_id) {
             $topics[] = 'mdr_kalibo';
             $topics[] = 'mdr_ibajay';
         }
-    } elseif ($role === 'pho' || $role === 'superadmin') {
+    } elseif ($role === 'pho') {
+        $topics[] = 'admins';
+        $topics[] = 'pho';
+    } elseif ($role === 'superadmin') {
         $topics[] = 'admins';
         $topics[] = 'pho';
         $topics[] = 'mdr_kalibo';

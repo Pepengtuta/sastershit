@@ -95,7 +95,9 @@ class FcmService {
       } else {
         topics.addAll(['mdr_kalibo', 'mdr_ibajay']);
       }
-    } else if (role == 'pho' || role == 'superadmin') {
+    } else if (role == 'pho') {
+      topics.addAll(['admins', 'pho']);
+    } else if (role == 'superadmin') {
       topics.addAll([
         'admins',
         'pho',

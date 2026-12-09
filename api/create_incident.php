@@ -300,10 +300,6 @@ if ($bStmt) {
     mysqli_stmt_bind_param($bStmt, "i", $barangay_id);
     mysqli_stmt_execute($bStmt);
     if ($bRow = mysqli_fetch_assoc(mysqli_stmt_get_result($bStmt))) {
-        fcm_send_topic('mdr_' . fcm_slug($bRow['municipality']), 'New Incident Report', "{$bRow['name']} reported $disaster_type.", [
-            'type' => 'incident',
-            'report_id' => $incident_id,
-        ]);
         fcm_send_topic('chairman_' . $barangay_id, 'New Report Pending Review', "{$actorRow['name']} reported $disaster_type in {$bRow['name']}.", [
             'type' => 'incident',
             'report_id' => $incident_id,

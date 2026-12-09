@@ -304,13 +304,6 @@ try {
 
     mysqli_commit($connection);
 
-    if ($V_municipality !== '') {
-        fcm_send_topic('mdr_' . fcm_slug($V_municipality), 'New Incident Report', "$V_barangay_name reported $V_disaster_type.", [
-            'type' => 'incident',
-            'report_id' => $V_incident_id,
-        ]);
-    }
-
     $V_reporter_name = $_SESSION['name'] ?? $V_barangay_name;
     fcm_send_topic('chairman_' . $V_barangay_id, 'New Report Pending Review', "$V_reporter_name reported $V_disaster_type in $V_barangay_name.", [
         'type' => 'incident',
