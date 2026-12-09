@@ -41,9 +41,9 @@ Ugyon replaces that fragmented process with **one shared incident record**:
   impact counts, road accessibility, evacuation needs, and photo/video evidence.
 - **Offline-tolerant mobile queue** — reports are saved on the device and sent
   when the connection returns.
-- **Status workflow** — `Pending → Reviewed → Forwarded to PCF → Under MDR
-  Review → Verified / Responding / Referred to PHO → Under PHO Review →
-  Resolved / Dismissed`, with a full audit timeline on every report.
+- **Status workflow** — `Pending → Reviewed → Forwarded to PCF → Responding /
+  Referred to PHO → Resolved / Dismissed`, with a `NEW` unseen badge for
+  MDR/PDR and a full audit timeline on every report.
 - **Live map** — barangay boundaries, barangay halls, evacuation centers,
   primary care facilities, and incident pins.
 - **Evacuation centers** — directory with capacity, current evacuees, and status
