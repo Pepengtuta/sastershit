@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Oct 05, 2026 at 01:42 PM
+-- Generation Time: Dec 09, 2026 at 04:23 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -47,7 +47,9 @@ CREATE TABLE `alerts` (
 --
 
 INSERT INTO `alerts` (`id`, `title`, `alert_type`, `severity`, `message`, `instructions`, `status`, `start_datetime`, `end_datetime`, `target_type`, `created_by`, `created_at`) VALUES
-(23, 'gg', 'Flood', 'High', 'g', 'g', 'Active', '2026-10-01 09:29:00', '2026-10-04 09:29:00', 'all', 76, '2026-10-01 01:29:19');
+(23, 'gg', 'Flood', 'High', 'g', 'g', 'Active', '2026-10-01 09:29:00', '2026-10-04 09:29:00', 'selected', 76, '2026-10-01 01:29:19'),
+(24, 'alert 1', 'Typhoon', 'Low', 'typhoon..!', 'evacuate now!', 'Active', '2026-11-17 13:28:00', '2026-11-20 13:28:00', 'selected', 76, '2026-11-17 05:29:30'),
+(25, 'fcm testing', 'Flood', 'Moderate', 'sss', 'ss', 'Active', '2026-12-07 21:57:00', '2026-12-10 21:57:00', 'selected', 76, '2026-12-07 13:57:47');
 
 -- --------------------------------------------------------
 
@@ -68,7 +70,9 @@ CREATE TABLE `alert_barangays` (
 --
 
 INSERT INTO `alert_barangays` (`id`, `alert_id`, `barangay_id`, `is_read`, `read_at`) VALUES
-(30, 23, 32, 0, NULL);
+(30, 23, 32, 0, NULL),
+(31, 24, 33, 1, '2026-11-17 13:29:35'),
+(32, 25, 35, 1, '2026-12-07 21:58:06');
 
 -- --------------------------------------------------------
 
@@ -140,7 +144,7 @@ INSERT INTO `barangays` (`id`, `name`, `municipality`, `province`, `status`, `la
 (32, 'Agbago', 'Ibajay', 'Aklan', 'Active', 11.816222345, 122.149421729, 2139),
 (33, 'Poblacion', 'Ibajay', 'Aklan', 'Active', 11.819840997, 122.160104299, 3041),
 (34, 'Colongcolong', 'Ibajay', 'Aklan', 'Active', 11.816952427, 122.172484307, 0),
-(35, 'Naisud', 'Ibajay', 'Aklan', 'Active', 11.792490343, 122.191828529, 3205),
+(35, 'Naisud', 'Ibajay', 'Aklan', 'Active', 11.792490343, 122.191828529, 3300),
 (36, 'Tagbaya', 'Ibajay', 'Aklan', 'Active', 11.813236549, 122.140900547, 0),
 (37, 'Ondoy', 'Ibajay', 'Aklan', 'Active', 11.814028599, 122.130622379, 2692),
 (38, 'San Isidro', 'Ibajay', 'Aklan', 'Active', 11.811089957, 122.179061945, 0),
@@ -327,7 +331,15 @@ INSERT INTO `evacuation_centers` (`id`, `barangay`, `municipality`, `center_name
 (40, 'Colongcolong', 'Ibajay', 'Aklan State University - Ibajay Campus', 'Evacuation Center', 9999, 0, 'Available', 'Peter parker', '99999999999', '2026-09-13 08:41:40', 11.818187000, 122.171434000, 0),
 (41, 'Maloco', 'Ibajay', 'Maloco Covered Court', 'Evacuation Center', 99999, 0, 'Available', 'Justine Bieber', '09876543212', '2026-09-13 09:43:26', NULL, NULL, 0),
 (42, 'Unat', 'Ibajay', 'Unat HQ', 'Datacenter', 10000, 0, 'Available', 'blue', '999999999999', '2026-09-17 13:15:04', NULL, NULL, 0),
-(43, 'Rizal', 'Ibajay', 'Unat HQ', 'tower', 9999, 0, '', 'Justine', '09888999888', '2026-09-24 07:09:34', NULL, NULL, 0);
+(43, 'Rizal', 'Ibajay', 'Unat HQ', 'tower', 9999, 0, '', 'Justine', '09888999888', '2026-09-24 07:09:34', NULL, NULL, 0),
+(44, 'Naisud', 'Ibajay', 'Naisud National High School', 'School', 250, 185, 'Needs Supplies', 'Brgy. Sec. Naisud', '09171234501', '2026-12-05 13:17:33', 11.792490343, 122.191828529, 1),
+(45, 'Poblacion', 'Ibajay', 'Ibajay Civic Center', 'Gymnasium', 300, 240, 'Open', 'Poblacion Focal', '09171234502', '2026-12-05 13:17:33', 11.819840997, 122.160104299, 1),
+(46, 'Agbago', 'Ibajay', 'Agbago Evacuation Pavilion', 'Multi-Purpose Hall', 180, 180, 'Full', 'Agbago Chairman', '09171234503', '2026-12-05 13:17:33', 11.816222345, 122.149421729, 1),
+(47, 'Ondoy', 'Ibajay', 'Ondoy Elementary School', 'School', 160, 110, 'Needs Supplies', 'Ondoy BHERT Lead', '09171234504', '2026-12-05 13:17:33', 11.814028599, 122.130622379, 1),
+(48, 'Maloco', 'Ibajay', 'Maloco Barangay Covered Court', 'Covered Court', 140, 88, 'Open', 'Maloco Secretary', '09171234505', '2026-12-05 13:17:33', 11.778166403, 122.151197584, 1),
+(49, 'Aslum', 'Ibajay', 'Aslum Community Hall', 'Barangay Facility', 120, 64, 'Open', 'Aslum Chairman', '09171234506', '2026-12-05 13:17:33', 11.823705844, 122.156864379, 1),
+(50, 'Aquino', 'Ibajay', 'Aquino Chapel Annex', 'Church', 100, 52, 'Needs Supplies', 'Aquino Focal', '09171234507', '2026-12-05 13:17:33', 11.809174975, 122.111607943, 1),
+(51, 'Naile', 'Ibajay', 'Naile Primary School', 'School', 150, 75, 'Open', 'Naile Chairman', '09171234508', '2026-12-05 13:17:33', 11.757433426, 122.174797369, 1);
 
 -- --------------------------------------------------------
 
@@ -357,6 +369,23 @@ CREATE TABLE `evac_assistance` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `evac_assistance`
+--
+
+INSERT INTO `evac_assistance` (`id`, `evac_center_id`, `need_id`, `donor_user_id`, `donor_label`, `item`, `unit`, `qty`, `qty_received`, `status`, `pledged_at`, `sent_at`, `delivered_at`, `received_at`, `confirmed_by_user_id`, `remarks`, `over_pledge_flag`, `is_demo`, `created_at`) VALUES
+(68, 38, 50, 76, 'MDRRMO Ibajay', 'water', 'boxes', 25, NULL, 'Delivered', '2026-11-17 06:07:01', '2026-11-17 06:10:06', '2026-12-04 10:31:42', NULL, NULL, 'slight delay', 0, 0, '2026-11-17 06:07:01'),
+(69, 38, 50, 79, 'PDRRMO', 'water', 'boxes', 25, 25, 'Delivered', '2026-11-17 06:08:37', '2026-11-17 06:10:47', '2026-11-17 06:11:25', '2026-11-17 06:12:03', 97, 'x', 0, 0, '2026-11-17 06:08:37'),
+(70, 44, 53, 76, 'MDRRMO Ibajay', 'Food Packs', 'packs', 80, 80, 'Delivered', '2026-12-03 13:17:33', '2026-12-04 01:17:33', '2026-12-04 13:17:33', '2026-12-04 17:17:33', 76, 'Batch 1 received and verified by barangay.', 0, 1, '2026-12-05 13:17:33'),
+(71, 45, 54, 76, 'MDRRMO Ibajay', 'Food Packs', 'packs', 80, 80, 'Delivered', '2026-12-03 13:17:33', '2026-12-04 01:17:33', '2026-12-04 13:17:33', '2026-12-04 17:17:33', 76, 'Batch 1 received and verified by barangay.', 0, 1, '2026-12-05 13:17:33'),
+(73, 46, 70, 79, 'PDRRMO / PHO Aklan', 'Drinking Water', 'liters', 150, NULL, 'Delivered', '2026-12-04 13:17:33', '2026-12-04 21:17:33', '2026-12-05 09:17:33', NULL, NULL, 'Dropped off at center gate; awaiting barangay confirmation.', 0, 1, '2026-12-05 13:17:33'),
+(74, 48, 72, 79, 'PDRRMO / PHO Aklan', 'Drinking Water', 'liters', 150, NULL, 'Delivered', '2026-12-04 13:17:33', '2026-12-04 21:17:33', '2026-12-05 09:17:33', NULL, NULL, 'Dropped off at center gate; awaiting barangay confirmation.', 0, 1, '2026-12-05 13:17:33'),
+(76, 44, 81, 86, 'Office of the Mayor - Ibajay', 'Hygiene Kits', 'kits', 30, NULL, 'Sent', '2026-12-05 01:17:33', '2026-12-05 10:17:33', NULL, NULL, NULL, 'Dispatched via municipal utility truck.', 0, 1, '2026-12-05 13:17:33'),
+(77, 47, 84, 86, 'Office of the Mayor - Ibajay', 'Hygiene Kits', 'kits', 30, NULL, 'Sent', '2026-12-05 01:17:33', '2026-12-05 10:17:33', NULL, NULL, NULL, 'Dispatched via municipal utility truck.', 0, 1, '2026-12-05 13:17:33'),
+(79, 49, 58, 79, 'Provincial Health Office', 'Food Packs', 'packs', 20, NULL, 'Pledged', '2026-12-05 11:17:33', NULL, NULL, NULL, NULL, 'Scheduled for morning dispatch.', 0, 1, '2026-12-05 13:17:33'),
+(80, 51, 60, 79, 'Provincial Health Office', 'Food Packs', 'packs', 20, NULL, 'Pledged', '2026-12-05 11:17:33', NULL, NULL, NULL, NULL, 'Scheduled for morning dispatch.', 0, 1, '2026-12-05 13:17:33'),
+(82, 45, 89, 76, 'MDRRMO Ibajay', 'Rice', 'sacks', 35, NULL, 'Pledged', '2026-12-05 12:17:33', NULL, NULL, NULL, NULL, 'Buffer stock included (exceeds 25-sack target).', 1, 1, '2026-12-05 13:17:33');
+
 -- --------------------------------------------------------
 
 --
@@ -373,6 +402,44 @@ CREATE TABLE `evac_center_needs` (
   `created_by` int(11) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `evac_center_needs`
+--
+
+INSERT INTO `evac_center_needs` (`id`, `evac_center_id`, `item`, `unit`, `qty_needed`, `is_demo`, `created_by`, `created_at`) VALUES
+(50, 38, 'water', 'boxes', 100, 0, 97, '2026-11-17 06:05:42'),
+(51, 18, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(52, 19, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(53, 44, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(54, 45, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(55, 46, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(56, 47, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(57, 48, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(58, 49, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(59, 50, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(60, 51, 'Food Packs', 'packs', 150, 1, 76, '2026-12-05 13:17:33'),
+(66, 18, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(67, 19, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(68, 44, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(69, 45, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(70, 46, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(71, 47, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(72, 48, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(73, 49, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(74, 50, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(75, 51, 'Drinking Water', 'liters', 300, 1, 76, '2026-12-05 13:17:33'),
+(81, 44, 'Hygiene Kits', 'kits', 40, 1, 76, '2026-12-05 13:17:33'),
+(82, 45, 'Hygiene Kits', 'kits', 40, 1, 76, '2026-12-05 13:17:33'),
+(83, 46, 'Hygiene Kits', 'kits', 40, 1, 76, '2026-12-05 13:17:33'),
+(84, 47, 'Hygiene Kits', 'kits', 40, 1, 76, '2026-12-05 13:17:33'),
+(88, 44, 'Rice', 'sacks', 25, 1, 76, '2026-12-05 13:17:33'),
+(89, 45, 'Rice', 'sacks', 25, 1, 76, '2026-12-05 13:17:33'),
+(90, 48, 'Rice', 'sacks', 25, 1, 76, '2026-12-05 13:17:33'),
+(91, 51, 'Rice', 'sacks', 25, 1, 76, '2026-12-05 13:17:33'),
+(95, 46, 'Maternity Kits', 'kits', 15, 1, 76, '2026-12-05 13:17:33'),
+(96, 47, 'Maternity Kits', 'kits', 15, 1, 76, '2026-12-05 13:17:33'),
+(97, 50, 'Maternity Kits', 'kits', 15, 1, 76, '2026-12-05 13:17:33');
 
 -- --------------------------------------------------------
 
@@ -399,6 +466,23 @@ CREATE TABLE `evac_center_profile` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `evac_center_profile`
+--
+
+INSERT INTO `evac_center_profile` (`id`, `evac_center_id`, `total_evacuees`, `families`, `pregnant`, `lactating_mothers`, `infants`, `children`, `older_persons`, `pwd`, `sick`, `injured`, `source`, `is_demo`, `updated_by`, `updated_at`) VALUES
+(35, 38, 141, 100, 0, 0, 0, 100, 0, 0, 0, 0, 'manual', 0, 97, '2026-11-17 06:05:42'),
+(36, 18, 96, 24, 4, 2, 6, 26, 13, 4, 4, 0, 'manual', 1, 76, '2026-12-05 13:17:33'),
+(37, 19, 62, 15, 5, 3, 7, 17, 8, 5, 5, 1, 'manual', 1, 76, '2026-12-05 13:17:33'),
+(38, 44, 185, 46, 5, 4, 4, 51, 25, 2, 5, 2, 'manual', 1, 76, '2026-12-05 13:17:33'),
+(39, 45, 240, 60, 1, 5, 5, 67, 33, 3, 1, 0, 'manual', 1, 76, '2026-12-05 13:17:33'),
+(40, 46, 180, 45, 2, 6, 6, 50, 25, 4, 2, 1, 'manual', 1, 76, '2026-12-05 13:17:33'),
+(41, 47, 110, 27, 3, 7, 7, 30, 15, 5, 3, 2, 'manual', 1, 76, '2026-12-05 13:17:33'),
+(42, 48, 88, 22, 4, 2, 8, 24, 12, 2, 4, 0, 'manual', 1, 76, '2026-12-05 13:17:33'),
+(43, 49, 64, 16, 5, 3, 2, 17, 8, 3, 5, 1, 'manual', 1, 76, '2026-12-05 13:17:33'),
+(44, 50, 52, 13, 1, 4, 3, 14, 7, 4, 1, 2, 'manual', 1, 76, '2026-12-05 13:17:33'),
+(45, 51, 75, 18, 2, 5, 4, 21, 10, 5, 2, 0, 'manual', 1, 76, '2026-12-05 13:17:33');
+
 -- --------------------------------------------------------
 
 --
@@ -421,7 +505,9 @@ CREATE TABLE `incident_attachments` (
 --
 
 INSERT INTO `incident_attachments` (`id`, `incident_report_id`, `uploaded_by`, `file_name`, `file_path`, `file_type`, `file_size`, `created_at`) VALUES
-(13, 122, 127, '0scaled_1000251368.jpg', 'uploads/incidents/report_122/photo_20260925130716_db83d88595bd.jpg', 'photo', 1289373, '2026-09-25 11:07:16');
+(13, 122, 127, '0scaled_1000251368.jpg', 'uploads/incidents/report_122/photo_20260925130716_db83d88595bd.jpg', 'photo', 1289373, '2026-09-25 11:07:16'),
+(14, 124, 98, 'Typhoon.png', 'https://res.cloudinary.com/dhaszqaju/image/upload/v1794892555/Ugyon/upload_incident_evidence/report_124/photo_20261117061909_0_Typhoon.webp', 'photo', 452042, '2026-11-17 05:19:13'),
+(15, 125, 99, 'flood.jpg', 'https://res.cloudinary.com/dhaszqaju/image/upload/v1794895170/Ugyon/upload_incident_evidence/report_125/photo_20261117070245_0_flood.jpg', 'photo', 41165, '2026-11-17 06:02:46');
 
 -- --------------------------------------------------------
 
@@ -455,6 +541,10 @@ CREATE TABLE `incident_reports` (
   `missing` int(11) DEFAULT 0,
   `status` varchar(50) DEFAULT 'Pending',
   `referred_to_pho` tinyint(1) NOT NULL DEFAULT 0,
+  `mdr_seen_at` datetime DEFAULT NULL,
+  `mdr_seen_by` int(11) DEFAULT NULL,
+  `pdr_seen_at` datetime DEFAULT NULL,
+  `pdr_seen_by` int(11) DEFAULT NULL,
   `is_demo` tinyint(1) NOT NULL DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `client_uuid` varchar(36) DEFAULT NULL,
@@ -465,9 +555,50 @@ CREATE TABLE `incident_reports` (
 -- Dumping data for table `incident_reports`
 --
 
-INSERT INTO `incident_reports` (`id`, `user_id`, `barangay_id`, `disaster_type`, `incident_datetime`, `exact_location`, `road_status`, `road_blockage_causes`, `road_location`, `evacuation_needed`, `evacuation_center_id`, `evac_households`, `evac_adults`, `evac_children`, `evac_members`, `description`, `assistance_needed`, `latitude`, `longitude`, `affected_people`, `injured`, `dead`, `missing`, `status`, `referred_to_pho`, `is_demo`, `created_at`, `client_uuid`, `pin_outside_area`) VALUES
-(122, 127, 47, 'Flood', '2026-09-25 19:03:00', 'river chapel', 'Partially Passable', 'Downed Power Line / Electric Post', 'river', 'Yes', 42, 9, 9, 9, 9, 'gg', '', 11.7861591, 122.1672099, 9999, 0, 0, 0, 'Pending', 0, 0, '2026-09-25 11:07:15', 'f1a148ef-af9c-47a9-8eb2-2e6940f0f2e9', 0),
-(123, 58, 35, 'Typhoon', '2026-10-03 19:15:00', 'Naisud, Ibajay, Aklan', 'Passable', '', 'ss', 'No', NULL, 0, 0, 0, 0, 'f', '', 11.7824218, 122.1847268, 3205, 0, 2, 0, 'Forwarded to PCF', 0, 0, '2026-10-03 11:16:41', NULL, 0);
+INSERT INTO `incident_reports` (`id`, `user_id`, `barangay_id`, `disaster_type`, `incident_datetime`, `exact_location`, `road_status`, `road_blockage_causes`, `road_location`, `evacuation_needed`, `evacuation_center_id`, `evac_households`, `evac_adults`, `evac_children`, `evac_members`, `description`, `assistance_needed`, `latitude`, `longitude`, `affected_people`, `injured`, `dead`, `missing`, `status`, `referred_to_pho`, `mdr_seen_at`, `mdr_seen_by`, `pdr_seen_at`, `pdr_seen_by`, `is_demo`, `created_at`, `client_uuid`, `pin_outside_area`) VALUES
+(122, 127, 47, 'Flood', '2026-09-25 19:03:00', 'river chapel', 'Partially Passable', 'Downed Power Line / Electric Post', 'river', 'Yes', 42, 9, 9, 9, 9, 'gg', '', 11.7861591, 122.1672099, 9999, 0, 0, 0, 'Pending', 0, NULL, NULL, NULL, NULL, 0, '2026-09-25 11:07:15', 'f1a148ef-af9c-47a9-8eb2-2e6940f0f2e9', 0),
+(123, 58, 35, 'Typhoon', '2026-10-03 19:15:00', 'Naisud, Ibajay, Aklan', 'Passable', '', 'ss', 'No', NULL, 0, 0, 0, 0, 'f', '', 11.7824218, 122.1847268, 3205, 0, 2, 0, 'Forwarded to PCF', 0, NULL, NULL, NULL, NULL, 0, '2026-10-03 11:16:41', NULL, 0),
+(124, 98, 33, 'Typhoon', '2026-11-17 13:15:00', 'Poblacion, Ibajay, Aklan', 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'typhoon', '', 11.8181646, 122.1574300, 3041, 0, 0, 0, 'Responding', 1, NULL, NULL, NULL, NULL, 0, '2026-11-17 05:19:09', NULL, 0),
+(125, 99, 33, 'Flood', '2026-11-17 13:55:00', 'Poblacion, Ibajay, Aklan', 'Passable', '', '', 'Yes', 38, 100, 41, 100, 56, 'flood', '', 11.8197260, 122.1603580, 3041, 0, 0, 0, 'Forwarded to PCF', 0, NULL, NULL, NULL, NULL, 0, '2026-11-17 06:02:45', NULL, 0),
+(126, 99, 33, 'Flood', '2026-11-17 20:49:00', NULL, 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'help', '', 11.8201786, 122.1563794, 3041, 0, 0, 0, 'Pending', 0, NULL, NULL, NULL, NULL, 0, '2026-11-17 12:58:59', 'a89a2257-271c-4a3a-b8a1-12046e0aa542', 0),
+(127, 128, 17, 'Typhoon', '2026-12-02 20:50:05', 'Purok 3, Brgy. Bugtong Bato, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Bugtong Bato Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Bugtong Bato, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8036436, 122.2130547, 329, 0, 0, 0, 'Resolved', 1, NULL, NULL, NULL, NULL, 1, '2026-12-02 12:50:05', NULL, 0),
+(128, 94, 18, 'Landslide', '2026-12-01 20:50:05', 'Purok 4, Brgy. Yawan, Ibajay', 'Passable', '', '', 'Yes', NULL, 28, 38, 26, 46, 'Demo incident report for Brgy. Yawan, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.6477907, 122.1707125, 46, 0, 1, 0, 'Pending', 0, NULL, NULL, NULL, NULL, 1, '2026-12-01 12:50:05', NULL, 0),
+(129, 129, 19, 'Storm Surge', '2026-11-30 20:50:05', 'Purok 5, Brgy. Aquino, Ibajay', 'Partially Passable', 'Floodwater', 'Aquino Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Aquino, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8091750, 122.1116079, 63, 0, 0, 0, 'Reviewed', 0, NULL, NULL, NULL, NULL, 1, '2026-11-30 12:50:05', NULL, 0),
+(130, 96, 20, 'Fire', '2026-11-29 20:50:05', 'Purok 1, Brgy. Aslum, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Aslum Main Access Road', 'Yes', NULL, 30, 40, 8, 48, 'Demo incident report for Brgy. Aslum, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8237058, 122.1568644, 80, 1, 0, 0, 'Forwarded to PCF', 0, NULL, NULL, NULL, NULL, 1, '2026-11-29 12:50:05', NULL, 0),
+(131, 130, 21, 'Disease Outbreak', '2026-11-28 20:50:05', 'Purok 2, Brgy. Mina-A, Ibajay', 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Mina-A, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.6652497, 122.1805327, 97, 0, 0, 1, 'Forwarded to PCF', 0, '2026-11-28 20:50:05', NULL, NULL, NULL, 1, '2026-11-28 12:50:05', NULL, 0),
+(132, 131, 22, 'Accident / Mass Casualty Incident', '2026-11-27 20:50:05', 'Purok 3, Brgy. Aparicio, Ibajay', 'Partially Passable', 'Floodwater', 'Aparicio Main Access Road', 'Yes', NULL, 32, 42, 10, 50, 'Demo incident report for Brgy. Aparicio, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.6859633, 122.1835946, 114, 0, 0, 0, 'Verified', 0, NULL, NULL, NULL, NULL, 1, '2026-11-27 12:50:05', NULL, 0),
+(133, 132, 23, 'Earthquake', '2026-11-26 20:50:05', 'Purok 4, Brgy. Malindog, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Malindog Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Malindog, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7009854, 122.1848638, 131, 0, 0, 0, 'Responding', 0, NULL, NULL, NULL, NULL, 1, '2026-11-26 12:50:05', NULL, 0),
+(134, 133, 24, 'Flood', '2026-11-25 20:50:05', 'Purok 5, Brgy. Monalaque, Ibajay', 'Passable', '', '', 'Yes', NULL, 34, 44, 12, 52, 'Demo incident report for Brgy. Monalaque, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7123974, 122.1920855, 148, 5, 0, 0, 'Referred to PHO', 1, NULL, NULL, NULL, NULL, 1, '2026-11-25 12:50:05', NULL, 0),
+(135, 105, 25, 'Typhoon', '2026-11-24 20:50:05', 'Purok 1, Brgy. Rivera, Ibajay', 'Partially Passable', 'Floodwater', 'Rivera Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Rivera, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7312020, 122.1976068, 165, 0, 0, 0, 'Referred to PHO', 1, NULL, NULL, '2026-11-24 21:50:05', 79, 1, '2026-11-24 12:50:05', NULL, 0),
+(136, 134, 26, 'Landslide', '2026-11-23 20:50:05', 'Purok 2, Brgy. San Jose, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'San Jose Main Access Road', 'Yes', NULL, 11, 46, 14, 54, 'Demo incident report for Brgy. San Jose, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7312070, 122.1791039, 182, 0, 0, 0, 'Resolved', 1, NULL, NULL, NULL, NULL, 1, '2026-11-23 12:50:05', NULL, 0),
+(137, 135, 27, 'Storm Surge', '2026-11-22 20:50:05', 'Purok 3, Brgy. Cabugao, Ibajay', 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Cabugao, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7502038, 122.1956812, 199, 0, 1, 0, 'Pending', 0, NULL, NULL, NULL, NULL, 1, '2026-11-22 12:50:05', NULL, 0),
+(138, 136, 28, 'Fire', '2026-12-05 20:50:05', 'Purok 4, Brgy. Naile, Ibajay', 'Partially Passable', 'Floodwater', 'Naile Main Access Road', 'Yes', NULL, 13, 48, 16, 56, 'Demo incident report for Brgy. Naile, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7574334, 122.1747974, 216, 4, 0, 1, 'Reviewed', 0, NULL, NULL, NULL, NULL, 1, '2026-12-05 12:50:05', NULL, 0),
+(139, 137, 29, 'Disease Outbreak', '2026-12-04 20:50:05', 'Purok 5, Brgy. Agdugayan, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Agdugayan Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Agdugayan, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7661224, 122.1562397, 233, 0, 0, 0, 'Forwarded to PCF', 0, NULL, NULL, NULL, NULL, 1, '2026-12-04 12:50:05', NULL, 0),
+(140, 138, 30, 'Accident / Mass Casualty Incident', '2026-12-03 20:50:05', 'Purok 1, Brgy. Regador, Ibajay', 'Passable', '', '', 'Yes', NULL, 15, 50, 18, 58, 'Demo incident report for Brgy. Regador, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7740457, 122.2019436, 250, 0, 0, 0, 'Forwarded to PCF', 0, '2026-12-03 20:50:05', NULL, NULL, NULL, 1, '2026-12-03 12:50:05', NULL, 0),
+(141, 139, 31, 'Earthquake', '2026-12-02 20:50:05', 'Purok 2, Brgy. Mabusao, Ibajay', 'Partially Passable', 'Floodwater', 'Mabusao Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Mabusao, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7733149, 122.1365386, 267, 0, 0, 0, 'Verified', 0, NULL, NULL, NULL, NULL, 1, '2026-12-02 12:50:05', NULL, 0),
+(142, 78, 32, 'Flood', '2026-12-01 20:50:05', 'Purok 3, Brgy. Agbago, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Agbago Main Access Road', 'Yes', NULL, 17, 52, 20, 60, 'Demo incident report for Brgy. Agbago, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8162223, 122.1494217, 284, 3, 0, 0, 'Responding', 0, NULL, NULL, NULL, NULL, 1, '2026-12-01 12:50:05', NULL, 0),
+(143, 98, 33, 'Typhoon', '2026-11-30 20:50:05', 'Purok 4, Brgy. Poblacion, Ibajay', 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Poblacion, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8198410, 122.1601043, 301, 0, 0, 0, 'Referred to PHO', 1, NULL, NULL, NULL, NULL, 1, '2026-11-30 12:50:05', NULL, 0),
+(144, 101, 34, 'Landslide', '2026-11-29 20:50:05', 'Purok 5, Brgy. Colongcolong, Ibajay', 'Partially Passable', 'Floodwater', 'Colongcolong Main Access Road', 'Yes', NULL, 19, 54, 22, 62, 'Demo incident report for Brgy. Colongcolong, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8169524, 122.1724843, 318, 0, 0, 0, 'Referred to PHO', 1, NULL, NULL, '2026-11-29 21:50:05', 79, 1, '2026-11-29 12:50:05', NULL, 0),
+(145, 108, 35, 'Storm Surge', '2026-11-28 20:50:05', 'Purok 1, Brgy. Naisud, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Naisud Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Naisud, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7924903, 122.1918285, 335, 0, 0, 1, 'Resolved', 1, NULL, NULL, NULL, NULL, 1, '2026-11-28 12:50:05', NULL, 0),
+(146, 142, 36, 'Fire', '2026-11-27 20:50:05', 'Purok 2, Brgy. Tagbaya, Ibajay', 'Passable', '', '', 'Yes', NULL, 21, 56, 24, 64, 'Demo incident report for Brgy. Tagbaya, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8132365, 122.1409005, 52, 2, 1, 0, 'Pending', 0, NULL, NULL, NULL, NULL, 1, '2026-11-27 12:50:05', NULL, 0),
+(147, 103, 37, 'Disease Outbreak', '2026-11-26 20:50:05', 'Purok 3, Brgy. Ondoy, Ibajay', 'Partially Passable', 'Floodwater', 'Ondoy Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Ondoy, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8140286, 122.1306224, 69, 0, 0, 0, 'Reviewed', 0, NULL, NULL, NULL, NULL, 1, '2026-11-26 12:50:05', NULL, 0),
+(148, 143, 38, 'Accident / Mass Casualty Incident', '2026-11-25 20:50:05', 'Purok 4, Brgy. San Isidro, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'San Isidro Main Access Road', 'Yes', NULL, 23, 58, 26, 66, 'Demo incident report for Brgy. San Isidro, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8110900, 122.1790619, 86, 0, 0, 0, 'Forwarded to PCF', 0, NULL, NULL, NULL, NULL, 1, '2026-11-25 12:50:05', NULL, 0),
+(149, 119, 39, 'Earthquake', '2026-11-24 20:50:05', 'Purok 5, Brgy. Polo, Ibajay', 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Polo, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8148556, 122.1643946, 103, 0, 0, 0, 'Forwarded to PCF', 0, '2026-11-24 20:50:05', NULL, NULL, NULL, 1, '2026-11-24 12:50:05', NULL, 0),
+(150, 126, 40, 'Flood', '2026-11-23 20:50:05', 'Purok 1, Brgy. Maloco, Ibajay', 'Partially Passable', 'Floodwater', 'Maloco Main Access Road', 'Yes', NULL, 25, 20, 8, 68, 'Demo incident report for Brgy. Maloco, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7781664, 122.1511976, 120, 1, 0, 0, 'Verified', 0, NULL, NULL, NULL, NULL, 1, '2026-11-23 12:50:05', NULL, 0),
+(151, 112, 41, 'Typhoon', '2026-11-22 20:50:05', 'Purok 2, Brgy. Buenavista, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Buenavista Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Buenavista, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8010251, 122.1764884, 137, 0, 0, 0, 'Responding', 0, NULL, NULL, NULL, NULL, 1, '2026-11-22 12:50:05', NULL, 0),
+(152, 145, 42, 'Landslide', '2026-12-05 20:50:05', 'Purok 3, Brgy. Laguinbanwa, Ibajay', 'Passable', '', '', 'Yes', NULL, 27, 22, 10, 70, 'Demo incident report for Brgy. Laguinbanwa, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8045083, 122.1605094, 154, 0, 0, 1, 'Referred to PHO', 1, NULL, NULL, NULL, NULL, 1, '2026-12-05 12:50:05', NULL, 0),
+(153, 110, 43, 'Storm Surge', '2026-12-04 20:50:05', 'Purok 4, Brgy. Tul-Ang, Ibajay', 'Partially Passable', 'Floodwater', 'Tul-Ang Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Tul-Ang, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.8072001, 122.1671306, 171, 0, 0, 0, 'Referred to PHO', 1, NULL, NULL, '2026-12-04 21:50:05', 79, 1, '2026-12-04 12:50:05', NULL, 0),
+(154, 122, 44, 'Fire', '2026-12-03 20:50:05', 'Purok 5, Brgy. Antipolo, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Antipolo Main Access Road', 'Yes', NULL, 29, 24, 12, 72, 'Demo incident report for Brgy. Antipolo, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7922603, 122.1246798, 188, 5, 0, 0, 'Resolved', 1, NULL, NULL, NULL, NULL, 1, '2026-12-03 12:50:05', NULL, 0),
+(155, 148, 45, 'Disease Outbreak', '2026-12-02 20:50:05', 'Purok 1, Brgy. Naligusan, Ibajay', 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Naligusan, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7744671, 122.1722184, 205, 0, 1, 0, 'Pending', 0, NULL, NULL, NULL, NULL, 1, '2026-12-02 12:50:05', NULL, 0),
+(156, 83, 46, 'Accident / Mass Casualty Incident', '2026-12-01 20:50:05', 'Purok 2, Brgy. Rizal, Ibajay', 'Partially Passable', 'Floodwater', 'Rizal Main Access Road', 'Yes', NULL, 31, 26, 14, 74, 'Demo incident report for Brgy. Rizal, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7866643, 122.1720129, 222, 0, 0, 0, 'Reviewed', 0, NULL, NULL, NULL, NULL, 1, '2026-12-01 12:50:05', NULL, 0),
+(157, 127, 47, 'Earthquake', '2026-11-30 20:50:05', 'Purok 3, Brgy. Unat, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Unat Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Unat, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7805648, 122.1636776, 239, 0, 0, 0, 'Forwarded to PCF', 0, NULL, NULL, NULL, NULL, 1, '2026-11-30 12:50:05', NULL, 0),
+(158, 150, 48, 'Flood', '2026-11-29 20:50:05', 'Purok 4, Brgy. Bagacay, Ibajay', 'Passable', '', '', 'Yes', NULL, 33, 28, 16, 76, 'Demo incident report for Brgy. Bagacay, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7901115, 122.1666524, 256, 4, 0, 0, 'Forwarded to PCF', 0, '2026-11-29 20:50:05', NULL, NULL, NULL, 1, '2026-11-29 12:50:05', NULL, 0),
+(159, 114, 49, 'Typhoon', '2026-11-28 20:50:05', 'Purok 5, Brgy. Santa Cruz, Ibajay', 'Partially Passable', 'Floodwater', 'Santa Cruz Main Access Road', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Santa Cruz, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7954749, 122.1373427, 273, 0, 0, 1, 'Verified', 0, NULL, NULL, NULL, NULL, 1, '2026-11-28 12:50:05', NULL, 0),
+(160, 152, 50, 'Landslide', '2026-11-27 20:50:05', 'Purok 1, Brgy. Batuan, Ibajay', 'Obstructed', 'Fallen Trees, Landslide Debris', 'Batuan Main Access Road', 'Yes', NULL, 10, 30, 18, 78, 'Demo incident report for Brgy. Batuan, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7943032, 122.1498897, 290, 0, 0, 0, 'Responding', 0, NULL, NULL, NULL, NULL, 1, '2026-11-27 12:50:05', NULL, 0),
+(161, 153, 51, 'Storm Surge', '2026-11-26 20:50:05', 'Purok 2, Brgy. Capilijan, Ibajay', 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'Demo incident report for Brgy. Capilijan, Ibajay — generated for UI and workflow load testing.', 'Food Packs, Drinking Water, Medical Kits', 11.7896638, 122.1601007, 307, 0, 0, 0, 'Referred to PHO', 1, NULL, NULL, NULL, NULL, 1, '2026-11-26 12:50:05', NULL, 0),
+(162, 7, 4, 'Flood', '2026-12-09 09:20:00', 'Briones, Kalibo, Aklan', 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'ss', '', 11.6661535, 122.3987074, 0, 0, 0, 0, 'Referred to PHO', 1, '2026-12-09 09:19:44', 75, NULL, NULL, 0, '2026-12-09 01:18:52', NULL, 0),
+(163, 7, 4, 'Storm Surge', '2026-12-09 09:30:00', 'Briones, Kalibo, Aklan', 'Passable', '', 'as', 'No', NULL, 0, 0, 0, 0, 'asd', '', 11.6701883, 122.4009819, 0, 0, 0, 0, 'Forwarded to PCF', 0, NULL, NULL, NULL, NULL, 0, '2026-12-09 01:29:24', NULL, 0),
+(164, 70, 47, 'Storm Surge', '2026-12-09 10:50:00', 'Unat, Ibajay, Aklan', 'Passable', '', '', 'No', NULL, 0, 0, 0, 0, 'sdasd', '', 11.7795020, 122.1608276, 9999, 0, 0, 0, 'Forwarded to PCF', 0, NULL, NULL, NULL, NULL, 0, '2026-12-09 02:51:01', NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -493,7 +624,111 @@ INSERT INTO `incident_status_logs` (`id`, `incident_report_id`, `old_status`, `n
 (226, 122, NULL, 'Pending', 'Report submitted from mobile app.', 127, '2026-09-25 11:07:15'),
 (227, 123, NULL, 'Pending', 'Report submitted by barangay.', 58, '2026-10-03 11:16:41'),
 (228, 123, 'Pending', 'Reviewed', 'Report reviewed by Chairman.', 58, '2026-10-03 11:16:48'),
-(229, 123, 'Reviewed', 'Forwarded to PCF', 'Report forwarded to Municipal for coordination.', 58, '2026-10-03 11:16:54');
+(229, 123, 'Reviewed', 'Forwarded to PCF', 'Report forwarded to Municipal for coordination.', 58, '2026-10-03 11:16:54'),
+(230, 124, NULL, 'Pending', 'Report submitted by barangay.', 98, '2026-11-17 05:19:09'),
+(231, 124, 'Pending', 'Reviewed', 'Report reviewed by Chairman.', 56, '2026-11-17 05:37:44'),
+(232, 124, 'Reviewed', 'Forwarded to PCF', 'Report forwarded to Municipal for coordination.', 56, '2026-11-17 05:38:27'),
+(233, 124, 'Forwarded to PCF', 'Under MDR Review', 'Report acknowledged and under MDR review.', 76, '2026-11-17 05:42:45'),
+(234, 124, 'Under MDR Review', 'Verified', 'Report verified.', 76, '2026-11-17 05:45:00'),
+(235, 124, 'Verified', 'Responding', 'Response action started.', 76, '2026-11-17 05:45:39'),
+(236, 124, 'Responding', 'Referred to PHO', 'Report referred to Provincial.', 76, '2026-11-17 05:46:15'),
+(237, 124, 'Referred to PHO', 'Under PHO Review', 'Provincial acknowledged this referred report.', 79, '2026-11-17 05:50:42'),
+(238, 124, 'Under PHO Review', 'Responding', 'Provincial is responding to this referred report.', 79, '2026-11-17 05:51:33'),
+(239, 125, NULL, 'Pending', 'Report submitted by barangay.', 99, '2026-11-17 06:02:45'),
+(240, 125, 'Pending', 'Reviewed', 'Report reviewed by Chairman.', 56, '2026-11-17 06:03:11'),
+(241, 125, 'Reviewed', 'Forwarded to PCF', 'Report forwarded to Municipal for coordination.', 56, '2026-11-17 06:03:13'),
+(242, 126, NULL, 'Pending', 'Report submitted from mobile app.', 99, '2026-11-17 12:58:59'),
+(243, 127, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 128, '2026-12-02 12:50:05'),
+(244, 128, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 94, '2026-12-01 12:50:05'),
+(245, 129, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 129, '2026-11-30 12:50:05'),
+(246, 130, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 96, '2026-11-29 12:50:05'),
+(247, 131, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 130, '2026-11-28 12:50:05'),
+(248, 132, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 131, '2026-11-27 12:50:05'),
+(249, 133, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 132, '2026-11-26 12:50:05'),
+(250, 134, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 133, '2026-11-25 12:50:05'),
+(251, 135, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 105, '2026-11-24 12:50:05'),
+(252, 136, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 134, '2026-11-23 12:50:05'),
+(253, 137, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 135, '2026-11-22 12:50:05'),
+(254, 138, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 136, '2026-12-05 12:50:05'),
+(255, 139, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 137, '2026-12-04 12:50:05'),
+(256, 140, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 138, '2026-12-03 12:50:05'),
+(257, 141, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 139, '2026-12-02 12:50:05'),
+(258, 142, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 78, '2026-12-01 12:50:05'),
+(259, 143, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 98, '2026-11-30 12:50:05'),
+(260, 144, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 101, '2026-11-29 12:50:05'),
+(261, 145, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 108, '2026-11-28 12:50:05'),
+(262, 146, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 142, '2026-11-27 12:50:05'),
+(263, 147, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 103, '2026-11-26 12:50:05'),
+(264, 148, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 143, '2026-11-25 12:50:05'),
+(265, 149, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 119, '2026-11-24 12:50:05'),
+(266, 150, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 126, '2026-11-23 12:50:05'),
+(267, 151, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 112, '2026-11-22 12:50:05'),
+(268, 152, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 145, '2026-12-05 12:50:05'),
+(269, 153, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 110, '2026-12-04 12:50:05'),
+(270, 154, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 122, '2026-12-03 12:50:05'),
+(271, 155, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 148, '2026-12-02 12:50:05'),
+(272, 156, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 83, '2026-12-01 12:50:05'),
+(273, 157, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 127, '2026-11-30 12:50:05'),
+(274, 158, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 150, '2026-11-29 12:50:05'),
+(275, 159, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 114, '2026-11-28 12:50:05'),
+(276, 160, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 152, '2026-11-27 12:50:05'),
+(277, 161, NULL, 'Pending', 'Demo report submitted by barangay BHERT.', 153, '2026-11-26 12:50:05'),
+(306, 127, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 128, '2026-12-02 13:00:05'),
+(307, 130, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 96, '2026-11-29 13:00:05'),
+(308, 131, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 130, '2026-11-28 13:00:05'),
+(309, 132, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 131, '2026-11-27 13:00:05'),
+(310, 133, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 132, '2026-11-26 13:00:05'),
+(311, 134, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 133, '2026-11-25 13:00:05'),
+(312, 135, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 105, '2026-11-24 13:00:05'),
+(313, 136, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 134, '2026-11-23 13:00:05'),
+(314, 139, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 137, '2026-12-04 13:00:05'),
+(315, 140, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 138, '2026-12-03 13:00:05'),
+(316, 141, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 139, '2026-12-02 13:00:05'),
+(317, 142, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 78, '2026-12-01 13:00:05'),
+(318, 143, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 98, '2026-11-30 13:00:05'),
+(319, 144, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 101, '2026-11-29 13:00:05'),
+(320, 145, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 108, '2026-11-28 13:00:05'),
+(321, 148, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 143, '2026-11-25 13:00:05'),
+(322, 149, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 119, '2026-11-24 13:00:05'),
+(323, 150, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 126, '2026-11-23 13:00:05'),
+(324, 151, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 112, '2026-11-22 13:00:05'),
+(325, 152, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 145, '2026-12-05 13:00:05'),
+(326, 153, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 110, '2026-12-04 13:00:05'),
+(327, 154, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 122, '2026-12-03 13:00:05'),
+(328, 157, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 127, '2026-11-30 13:00:05'),
+(329, 158, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 150, '2026-11-29 13:00:05'),
+(330, 159, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 114, '2026-11-28 13:00:05'),
+(331, 160, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 152, '2026-11-27 13:00:05'),
+(332, 161, 'Pending', 'Forwarded to PCF', 'Forwarded to MDR-Ibajay for coordination.', 153, '2026-11-26 13:00:05'),
+(337, 127, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-12-02 13:20:05'),
+(338, 134, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-11-25 13:20:05'),
+(339, 135, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-11-24 13:20:05'),
+(340, 136, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-11-23 13:20:05'),
+(341, 143, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-11-30 13:20:05'),
+(342, 144, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-11-29 13:20:05'),
+(343, 145, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-11-28 13:20:05'),
+(344, 152, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-12-05 13:20:05'),
+(345, 153, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-12-04 13:20:05'),
+(346, 154, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-12-03 13:20:05'),
+(347, 161, 'Under MDR Review', 'Referred to PHO', 'Escalated to Provincial Health Office / PDRRMO.', 76, '2026-11-26 13:20:05'),
+(352, 127, 'Referred to PHO', 'Resolved', 'Demo status set to Resolved.', 79, '2026-12-02 13:50:05'),
+(353, 136, 'Referred to PHO', 'Resolved', 'Demo status set to Resolved.', 79, '2026-11-23 13:50:05'),
+(354, 145, 'Referred to PHO', 'Resolved', 'Demo status set to Resolved.', 79, '2026-11-28 13:50:05'),
+(355, 154, 'Referred to PHO', 'Resolved', 'Demo status set to Resolved.', 79, '2026-12-03 13:50:05'),
+(356, 135, 'Referred to PHO', 'Under PHO Review', 'Demo status set to Under PHO Review.', 79, '2026-11-24 13:50:05'),
+(357, 144, 'Referred to PHO', 'Under PHO Review', 'Demo status set to Under PHO Review.', 79, '2026-11-29 13:50:05'),
+(358, 153, 'Referred to PHO', 'Under PHO Review', 'Demo status set to Under PHO Review.', 79, '2026-12-04 13:50:05'),
+(359, 162, NULL, 'Pending', 'Report submitted by barangay.', 7, '2026-12-09 01:18:52'),
+(360, 162, 'Pending', 'Reviewed', 'Report reviewed by Chairman.', 7, '2026-12-09 01:19:03'),
+(361, 162, 'Reviewed', 'Forwarded to PCF', 'Report forwarded to Municipal for coordination.', 7, '2026-12-09 01:19:16'),
+(362, 162, 'Forwarded to PCF', 'Verified', 'Report accepted.', 75, '2026-12-09 01:19:44'),
+(363, 163, NULL, 'Pending', 'Report submitted by barangay.', 7, '2026-12-09 01:29:24'),
+(364, 163, 'Pending', 'Reviewed', 'Report reviewed by Chairman.', 7, '2026-12-09 01:29:29'),
+(365, 163, 'Reviewed', 'Forwarded to PCF', 'Report forwarded to Municipal for coordination.', 7, '2026-12-09 01:29:33'),
+(366, 162, 'Verified', 'Referred to PHO', 'Report referred to Provincial.', 75, '2026-12-09 01:29:49'),
+(367, 164, NULL, 'Pending', 'Report submitted by barangay.', 70, '2026-12-09 02:51:01'),
+(368, 164, 'Pending', 'Reviewed', 'Report reviewed by Chairman.', 70, '2026-12-09 02:52:15'),
+(369, 164, 'Reviewed', 'Forwarded to PCF', 'Report forwarded to Municipal for coordination.', 70, '2026-12-09 02:52:20');
 
 -- --------------------------------------------------------
 
@@ -618,7 +853,7 @@ INSERT INTO `users` (`id`, `name`, `username`, `password`, `role`, `sub_role`, `
 (95, 'aslum secretary', 'aslum_secretary', '$2y$10$IjAPaWHZHsIhgPmmw3C7ne8W1OaDJWamcWxf0ZJlYO2s2vUSoix5W', 'barangay', 'secretary', 1, 20, 'Active', '2026-09-07 01:12:12'),
 (96, 'aslum bhert', 'aslum_bhert', '$2y$10$rH8VXC8JKVxSTCNdScAVpOawl0K9gKeEYk39BfM47cz8IHLjoBkuu', 'barangay', 'tanod', 0, 20, 'Active', '2026-09-07 01:12:46'),
 (97, 'poblacion', 'poblacion_secretary', '$2y$10$JT.Un2dlQlIoPMaw7CsHYuY5n8qwh6v2eOMozFfjKU1g26Nbxt3o.', 'barangay', 'secretary', 1, 33, 'Active', '2026-09-07 01:15:53'),
-(98, 'poblacion bhert', 'poblacion bhert', '$2y$10$zQwfgh2u3/weYfmk6dsDyep18Wy4jFIGWhVFXm0Xyzai5g.fBw4/O', 'barangay', 'tanod', 0, 33, 'Active', '2026-09-07 01:17:02'),
+(98, 'poblacion bhert', 'poblacion_bhert', '$2y$10$zQwfgh2u3/weYfmk6dsDyep18Wy4jFIGWhVFXm0Xyzai5g.fBw4/O', 'barangay', 'tanod', 0, 33, 'Active', '2026-09-07 01:17:02'),
 (99, 'pob bhert', 'pob_bhert2', '$2y$10$OyAHGE0ucd1eDItylCBgiuxGiNgF3GRq5LCcSAdOKHYBcTgD1t2U.', 'barangay', 'tanod', 0, 33, 'Active', '2026-09-07 01:19:14'),
 (100, 'colong2x', 'colong2x_sec', '$2y$10$TuwpXS4XUVD4jFXYvQ3XPOmmw0v8FlkoXvYMBzT8VIUAGbmOl.h8i', 'barangay', 'secretary', 1, 34, 'Active', '2026-09-07 01:22:24'),
 (101, 'colong2x bhert', 'colong2x_bhert', '$2y$10$ETX4ApfFAfFGocetHZdlHOCkUtbBx9XidVLigwkaH1dZ.ljMQDsnu', 'barangay', 'tanod', 0, 34, 'Active', '2026-09-07 01:22:59'),
@@ -647,7 +882,33 @@ INSERT INTO `users` (`id`, `name`, `username`, `password`, `role`, `sub_role`, `
 (124, 'yawan_bhert2', 'yawan_bhert2', '$2y$10$bj8biai2T9Ic4NQvglYY/.GMhVbnV2446qYrKBNYzNjeE904SSd.i', 'barangay', 'tanod', 0, 18, 'Active', '2026-09-13 01:30:33'),
 (125, 'maloco', 'maloco_sec', '$2y$10$9ucY.20gYqDaITTAwyn0I.8TjI8l6CCC8C7zeTOTfcHmdidJ7NoZS', 'barangay', 'secretary', 1, 40, 'Active', '2026-09-13 09:23:08'),
 (126, 'malocobhert', 'maloco_bhert', '$2y$10$cCVHLRnsCrfzvpighkb2R.DrnODze9X5V8KAIGfYVzBtdajc870ES', 'barangay', 'tanod', 0, 40, 'Active', '2026-09-13 09:23:47'),
-(127, 'unatbhert', 'unatbhert', '$2y$10$Z5PidPY32CHk5YCNOd/.eOAcHPwAcgBPofB/QdHW6FXR/G5Em7Hh6', 'barangay', 'tanod', 0, 47, 'Active', '2026-09-17 13:16:21');
+(127, 'unatbhert', 'unatbhert', '$2y$10$Z5PidPY32CHk5YCNOd/.eOAcHPwAcgBPofB/QdHW6FXR/G5Em7Hh6', 'barangay', 'tanod', 0, 47, 'Active', '2026-09-17 13:16:21'),
+(128, 'Bugtong Bato BHERT', 'bugtong_bato_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 17, 'Active', '2026-12-05 12:50:04'),
+(129, 'Aquino BHERT', 'aquino_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 19, 'Active', '2026-12-05 12:50:04'),
+(130, 'Mina-A BHERT', 'mina_a_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 21, 'Active', '2026-12-05 12:50:04'),
+(131, 'Aparicio BHERT', 'aparicio_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 22, 'Active', '2026-12-05 12:50:04'),
+(132, 'Malindog BHERT', 'malindog_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 23, 'Active', '2026-12-05 12:50:04'),
+(133, 'Monalaque BHERT', 'monalaque_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 24, 'Active', '2026-12-05 12:50:04'),
+(134, 'San Jose BHERT', 'san_jose_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 26, 'Active', '2026-12-05 12:50:04'),
+(135, 'Cabugao BHERT', 'cabugao_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 27, 'Active', '2026-12-05 12:50:04'),
+(136, 'Naile BHERT', 'naile_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 28, 'Active', '2026-12-05 12:50:04'),
+(137, 'Agdugayan BHERT', 'agdugayan_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 29, 'Active', '2026-12-05 12:50:04'),
+(138, 'Regador BHERT', 'regador_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 30, 'Active', '2026-12-05 12:50:04'),
+(139, 'Mabusao BHERT', 'mabusao_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 31, 'Active', '2026-12-05 12:50:04'),
+(140, 'Agbago BHERT', 'agbago_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 32, 'Active', '2026-12-05 12:50:04'),
+(141, 'Colongcolong BHERT', 'colongcolong_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 34, 'Active', '2026-12-05 12:50:04'),
+(142, 'Tagbaya BHERT', 'tagbaya_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 36, 'Active', '2026-12-05 12:50:04'),
+(143, 'San Isidro BHERT', 'san_isidro_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 38, 'Active', '2026-12-05 12:50:04'),
+(144, 'Buenavista BHERT', 'buenavista_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 41, 'Active', '2026-12-05 12:50:04'),
+(145, 'Laguinbanwa BHERT', 'laguinbanwa_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 42, 'Active', '2026-12-05 12:50:04'),
+(146, 'Tul-Ang BHERT', 'tul_ang_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 43, 'Active', '2026-12-05 12:50:04'),
+(147, 'Antipolo BHERT', 'antipolo_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 44, 'Active', '2026-12-05 12:50:04'),
+(148, 'Naligusan BHERT', 'naligusan_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 45, 'Active', '2026-12-05 12:50:04'),
+(149, 'Unat BHERT', 'unat_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 47, 'Active', '2026-12-05 12:50:04'),
+(150, 'Bagacay BHERT', 'bagacay_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 48, 'Active', '2026-12-05 12:50:04'),
+(151, 'Santa Cruz BHERT', 'santa_cruz_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 49, 'Active', '2026-12-05 12:50:04'),
+(152, 'Batuan BHERT', 'batuan_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 50, 'Active', '2026-12-05 12:50:04'),
+(153, 'Capilijan BHERT', 'capilijan_bhert', '$2y$12$zDXzBY70yowVbIp7PGUTjeFTtBar9p9uxJQGBINBWamke.OfRO42G', 'barangay', 'tanod', 0, 51, 'Active', '2026-12-05 12:50:04');
 
 -- --------------------------------------------------------
 
@@ -740,7 +1001,8 @@ INSERT INTO `user_activity_logs` (`id`, `actor_id`, `actor_name`, `action`, `tar
 (72, 63, 'Maloco Chairman', 'create', 125, 'maloco_sec', 'Created barangay/tanod account', '2026-09-13 09:23:08'),
 (73, 63, 'Maloco Chairman', 'update', 125, 'maloco_sec', 'Updated user details', '2026-09-13 09:23:30'),
 (74, 63, 'Maloco Chairman', 'create', 126, 'maloco_bhert', 'Created barangay/tanod account', '2026-09-13 09:23:47'),
-(75, 70, 'Unat Chairman', 'create', 127, 'unatbhert', 'Created barangay/tanod account', '2026-09-17 13:16:21');
+(75, 70, 'Unat Chairman', 'create', 127, 'unatbhert', 'Created barangay/tanod account', '2026-09-17 13:16:21'),
+(76, 56, 'Poblacion Chairman', 'update', 98, 'poblacion_bhert', 'Updated details / role = barangay (tanod)', '2026-11-17 05:16:09');
 
 --
 -- Indexes for dumped tables
@@ -874,13 +1136,13 @@ ALTER TABLE `user_activity_logs`
 -- AUTO_INCREMENT for table `alerts`
 --
 ALTER TABLE `alerts`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `alert_barangays`
 --
 ALTER TABLE `alert_barangays`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
 -- AUTO_INCREMENT for table `alert_reads`
@@ -910,43 +1172,43 @@ ALTER TABLE `emergency_hotlines`
 -- AUTO_INCREMENT for table `evacuation_centers`
 --
 ALTER TABLE `evacuation_centers`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=44;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=52;
 
 --
 -- AUTO_INCREMENT for table `evac_assistance`
 --
 ALTER TABLE `evac_assistance`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=68;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=83;
 
 --
 -- AUTO_INCREMENT for table `evac_center_needs`
 --
 ALTER TABLE `evac_center_needs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=50;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=98;
 
 --
 -- AUTO_INCREMENT for table `evac_center_profile`
 --
 ALTER TABLE `evac_center_profile`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
 
 --
 -- AUTO_INCREMENT for table `incident_attachments`
 --
 ALTER TABLE `incident_attachments`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT for table `incident_reports`
 --
 ALTER TABLE `incident_reports`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=124;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=165;
 
 --
 -- AUTO_INCREMENT for table `incident_status_logs`
 --
 ALTER TABLE `incident_status_logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=230;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=370;
 
 --
 -- AUTO_INCREMENT for table `pcf_facilities`
@@ -958,13 +1220,13 @@ ALTER TABLE `pcf_facilities`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=128;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=154;
 
 --
 -- AUTO_INCREMENT for table `user_activity_logs`
 --
 ALTER TABLE `user_activity_logs`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=76;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=77;
 
 --
 -- Constraints for dumped tables
