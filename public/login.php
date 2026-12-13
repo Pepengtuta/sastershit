@@ -22,10 +22,11 @@ $V_error = $_GET['error'] ?? '';
         rel="stylesheet">
     <style>
         :root {
-            color-scheme: dark;
+            color-scheme: light;
             --red: #c82333;
             --dark: #2f3439;
             --ink: #212529;
+            --card: #c4cdd5;
             --photo: url("asset/login_bg.png");
         }
 
@@ -74,26 +75,18 @@ $V_error = $_GET['error'] ?? '';
             background: linear-gradient(180deg, rgba(47, 52, 57, .45), rgba(47, 52, 57, .65));
         }
 
-        /* Glass card */
+        /* Steel card matching dashboard theme */
         .login-card {
             position: relative;
             z-index: 2;
             width: 100%;
             max-width: 420px;
             padding: 34px 36px 26px;
-            border: 0;
+            border: 1.5px solid var(--ink);
             border-radius: 8px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .08));
-            -webkit-backdrop-filter: blur(22px) saturate(1.4);
-            backdrop-filter: blur(22px) saturate(1.4);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 3px 3px 0 rgba(33, 37, 41, .9);
-            text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
-        }
-
-        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-            .login-card {
-                background: rgba(47, 52, 57, .88);
-            }
+            background: var(--card);
+            color: var(--ink);
+            box-shadow: 4px 4px 0 rgba(33, 37, 41, .95);
         }
 
         .login-logo {
@@ -101,7 +94,7 @@ $V_error = $_GET['error'] ?? '';
             width: 84px;
             height: auto;
             margin: 0 auto 16px;
-            filter: drop-shadow(0 0 2px rgba(255, 255, 255, .7));
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .18));
             cursor: pointer;
         }
 
@@ -111,6 +104,7 @@ $V_error = $_GET['error'] ?? '';
             font-size: 32px;
             font-weight: 800;
             letter-spacing: -.8px;
+            color: var(--ink);
         }
 
         .login-subtitle {
@@ -118,7 +112,7 @@ $V_error = $_GET['error'] ?? '';
             text-align: center;
             font-size: 14px;
             font-weight: 500;
-            color: rgba(255, 255, 255, .82);
+            color: #495057;
         }
 
         /* Error message */
@@ -163,27 +157,27 @@ $V_error = $_GET['error'] ?? '';
         .form-input {
             width: 100%;
             height: 46px;
-            border: 0;
+            border: 1.5px solid #8c98a4;
             border-radius: 6px;
-            background: rgba(255, 255, 255, .16);
-            color: #fff;
+            background: #ffffff;
+            color: var(--ink);
             font: inherit;
             font-size: 15px;
             font-weight: 600;
             padding: 0 44px;
             text-shadow: none;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
         }
 
         .form-input::placeholder {
-            color: rgba(255, 255, 255, .72);
+            color: #6c757d;
             font-weight: 500;
         }
 
         .form-input:focus-visible {
-            outline: 3px solid #fff;
-            outline-offset: 2px;
-            background: rgba(255, 255, 255, .24);
+            outline: 3px solid var(--red);
+            outline-offset: 1px;
+            background: #ffffff;
+            border-color: var(--ink);
         }
 
         .input-icon {
@@ -196,7 +190,7 @@ $V_error = $_GET['error'] ?? '';
             display: flex;
             align-items: center;
             justify-content: center;
-            color: rgba(255, 255, 255, .8);
+            color: #495057;
             pointer-events: none;
         }
 
@@ -210,7 +204,7 @@ $V_error = $_GET['error'] ?? '';
             border: 0;
             border-radius: 6px;
             background: transparent;
-            color: rgba(255, 255, 255, .85);
+            color: #495057;
             cursor: pointer;
             padding: 0;
             display: flex;
@@ -219,11 +213,12 @@ $V_error = $_GET['error'] ?? '';
         }
 
         .toggle-btn:hover {
-            background: rgba(255, 255, 255, .18);
+            background: rgba(33, 37, 41, .08);
+            color: var(--ink);
         }
 
         .toggle-btn:focus-visible {
-            outline: 3px solid #fff;
+            outline: 2px solid var(--ink);
             outline-offset: 1px;
         }
 
@@ -256,7 +251,7 @@ $V_error = $_GET['error'] ?? '';
         }
 
         .btn-login:focus-visible {
-            outline: 3px solid #fff;
+            outline: 3px solid var(--ink);
             outline-offset: 3px;
         }
 
@@ -264,7 +259,7 @@ $V_error = $_GET['error'] ?? '';
             margin: 20px 0 0;
             text-align: center;
             font-size: 13px;
-            color: rgba(255, 255, 255, .75);
+            color: #495057;
         }
 
         @media (max-width: 440px) {
