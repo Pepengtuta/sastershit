@@ -133,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(
-                    'assets/images/login_logo_pin.png',
+                    'assets/images/cropNoBg.png',
                     height: 120,
                     width: 120,
                     fit: BoxFit.contain,
