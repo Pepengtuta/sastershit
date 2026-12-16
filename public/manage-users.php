@@ -324,9 +324,7 @@ $V_modals = '';
                                 ?>
                                 <?php if ($V_can_manage_target) { ?>
                                 <div class="dropdown">
-                                    <button class="btn btn-sm btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        Action
-                                    </button>
+                                    <button class="btn btn-sm btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions" title="Actions"></button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li>
                                             <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#editUserModal<?php echo $V_uid; ?>">Edit</button>

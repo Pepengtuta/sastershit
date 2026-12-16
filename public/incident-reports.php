@@ -395,9 +395,7 @@ if ($V_mayor_muni !== null) {
                             </td>
                             <td class="report-action-cell">
                                 <div class="dropdown">
-                                    <button class="btn btn-sm btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        Action
-                                    </button>
+                                    <button class="btn btn-sm btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions" title="Actions"></button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li>
                                             <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#<?php echo h($V_modal_id); ?>"<?php if ($V_is_new) { ?> data-mark-seen-report="<?php echo (int)$row['id']; ?>"<?php } ?>>

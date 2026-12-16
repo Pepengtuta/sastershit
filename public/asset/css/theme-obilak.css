@@ -557,3 +557,14 @@ body {
   .nav-link { margin: 0; }
   .nav-link.active { box-shadow: inset 0 -3px 0 var(--red); }
 }
+
+/* Compact caret-only row action dropdown button */
+.dropdown-toggle:empty {
+  min-width: 32px;
+  padding-left: 0.45rem;
+  padding-right: 0.45rem;
+}
+
+.dropdown-toggle:empty::after {
+  margin-left: 0;
+}

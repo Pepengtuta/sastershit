@@ -115,9 +115,7 @@ $V_statuses = ['Available', 'Open', 'Full', 'Closed', 'Needs Supplies'];
                             <?php if ($CanManageData) { ?>
                                 <td class="text-nowrap">
                                     <div class="dropdown">
-                                        <button class="btn btn-sm btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                            Action
-                                        </button>
+                                        <button class="btn btn-sm btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions" title="Actions"></button>
                                         <ul class="dropdown-menu dropdown-menu-end">
                                             <li>
                                                 <a class="dropdown-item" href="center-needs.php?id=<?php echo (int)$row['id']; ?>">

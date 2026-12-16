@@ -172,9 +172,7 @@ function preserve_filter_url($category, $scope, $search) {
                             <?php if ($CanManageData) { ?>
                                 <td class="text-nowrap">
                                     <div class="dropdown">
-                                        <button class="btn btn-sm btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                            Action
-                                        </button>
+                                        <button class="btn btn-sm btn-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions" title="Actions"></button>
                                         <ul class="dropdown-menu dropdown-menu-end">
                                             <li>
                                                 <a class="dropdown-item" href="edit-hotline.php?id=<?php echo (int)$row['id']; ?>">
