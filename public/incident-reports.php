@@ -451,7 +451,7 @@ if ($V_mayor_muni !== null) {
                                                 <li>
                                                     <a class="dropdown-item text-primary" href="edit-incident-report.php?id=<?php echo (int)$row['id']; ?>">Edit</a>
                                                 </li>
-                                            <?php } elseif ($V_role === 'pcf' && in_array($row['status'], ['Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO'])) { ?>
+                                            <?php } elseif ($V_role === 'pcf' && !is_readonly_role($V_role, $V_sub_role) && in_array($row['status'], ['Forwarded to PCF', 'Verified', 'Responding', 'Referred to PHO'])) { ?>
                                             <li><hr class="dropdown-divider"></li>
                                             <?php if ($row['status'] === 'Forwarded to PCF') { ?>
                                             <li>
