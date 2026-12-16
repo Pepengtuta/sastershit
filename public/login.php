@@ -15,7 +15,8 @@ $V_error = $_GET['error'] ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Obilak</title>
+    <title>Login | Ugyon</title>
+    <link rel="icon" type="image/png" href="asset/cropwithbg.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap"
@@ -282,7 +283,7 @@ $V_error = $_GET['error'] ?? '';
         <div class="login-card">
 
             <!-- Logo -->
-            <img src="asset/login_logo_pin.png" alt="Obilak Logo" class="login-logo" id="loginLogoPin"
+            <img src="asset/login_ugyon.svg" alt="Ugyon Logo" class="login-logo" id="loginLogoPin"
                 style="cursor:pointer;">
 
             <!-- Title & subtitle -->
