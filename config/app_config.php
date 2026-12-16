@@ -25,6 +25,7 @@ const UPLOAD_MAX_VIDEOS   = 1;
 error_reporting(E_ALL);
 ini_set('display_errors', DEBUG_MODE ? '1' : '0');
 ini_set('log_errors', '1'); // always keep a copy in the server error log
+date_default_timezone_set('Asia/Manila');
 
 // Returns the real detail when DEBUG_MODE is true, otherwise the clean
 // message. The real detail is always written to the error log either way.

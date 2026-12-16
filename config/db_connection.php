@@ -26,4 +26,5 @@ if (!$connection) {
 }
 
 mysqli_set_charset($connection, "utf8mb4");
+mysqli_query($connection, "SET time_zone = '+08:00'");
 ?>
