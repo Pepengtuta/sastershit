@@ -16,7 +16,7 @@ if (!isset($V_page_title)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo h($V_page_title); ?> | Kalibo Disaster Reporting</title>
+    <title><?php echo h($V_page_title); ?> | Disaster Reporting</title>
     <link rel="icon" type="image/png" href="asset/cropwithbg.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
