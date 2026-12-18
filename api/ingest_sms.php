@@ -48,7 +48,11 @@ if ($expectedSecret !== '') {
 }
 
 $sender = substr(trim((string)($input['sender'] ?? $input['from'] ?? '')), 0, 32);
-$message = trim((string)($input['message'] ?? $input['body'] ?? ''));
+$message = trim((string)($input['message'] ?? $input['body'] ?? $input['text'] ?? ''));
+
+if ($message !== '' && preg_match('/^test(\s+message)?$/i', $message)) {
+    sms_response(true, "SMS webhook test OK.", ["test" => true]);
+}
 
 // Supports both readable format:
 //   UGYON REPORT
@@ -136,10 +140,12 @@ if (count($parts) >= 8 && strtoupper($parts[0]) === 'UGYON' && strtolower($parts
         $hex = strtolower($m[1]);
     }
 } else {
+    error_log("ingest_sms 400 unsupported format: " . substr($message, 0, 120));
     sms_response(false, "Unsupported SMS format.", [], 400);
 }
 
 if (!preg_match('/^[0-9a-f]{32}$/', $hex)) {
+    error_log("ingest_sms 400 invalid uuid: $hex");
     sms_response(false, "Invalid report UUID.", [], 400);
 }
 $client_uuid = sprintf(
