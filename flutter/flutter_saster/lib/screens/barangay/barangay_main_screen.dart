@@ -16,6 +16,7 @@ import '../../widgets/offline_data_status.dart';
 import '../../widgets/server_required_notice.dart';
 import '../login_screen.dart';
 import '../shared/profile_screen.dart';
+import '../shared/sms_settings_screen.dart';
 import 'alerts_screen.dart';
 import 'barangay_dashboard_screen.dart';
 import 'create_incident_screen.dart';
@@ -298,6 +299,17 @@ class _BarangayMainScreenState extends State<BarangayMainScreen>
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(
                   builder: (_) => const SavedReportsScreen(),
+                ));
+              },
+            ),
+
+            ListTile(
+              leading: const Icon(Icons.sms_outlined),
+              title: const Text('SMS Settings'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => const SmsSettingsScreen(),
                 ));
               },
             ),

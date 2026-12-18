@@ -4,7 +4,9 @@ import '../../constants/app_colors.dart';
 import '../../services/auth_service.dart';
 import '../../services/offline_report_sync.dart';
 import '../../services/report_queue_repository.dart';
+import '../../services/sms_fallback_service.dart';
 import '../../widgets/empty_state.dart';
+import '../shared/sms_settings_screen.dart';
 
 /// Shows the reports queued on this device for offline submission, with their
 /// local status (waiting to send / sending / sent / failed).
@@ -17,7 +19,9 @@ class SavedReportsScreen extends StatefulWidget {
 
 class _SavedReportsScreenState extends State<SavedReportsScreen> {
   List<QueuedReport> _records = const [];
+  Set<String> _smsSentUuids = const {};
   bool _loading = true;
+  String? _sendingSmsUuid;
 
   @override
   void initState() {
@@ -32,9 +36,11 @@ class _SavedReportsScreenState extends State<SavedReportsScreen> {
     final userId = AuthService.currentUserId;
     if (userId == null) return;
     final records = await ReportQueueRepository.instance.getForUser(userId);
+    final smsSent = await SmsFallbackService.loadSentUuids();
     if (!mounted) return;
     setState(() {
       _records = records;
+      _smsSentUuids = smsSent;
       _loading = false;
     });
   }
@@ -53,6 +59,23 @@ class _SavedReportsScreenState extends State<SavedReportsScreen> {
       const SnackBar(
         content: Text('Retrying...'),
         backgroundColor: AppColors.warningYellow,
+      ),
+    );
+  }
+
+  Future<void> _sendViaSms(QueuedReport record) async {
+    setState(() => _sendingSmsUuid = record.clientUuid);
+    final res = await SmsFallbackService.sendQueuedReport(record);
+    final smsSent = await SmsFallbackService.loadSentUuids();
+    if (!mounted) return;
+    setState(() {
+      _sendingSmsUuid = null;
+      _smsSentUuids = smsSent;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(res.message),
+        backgroundColor: res.success ? AppColors.successGreen : AppColors.primaryRed,
       ),
     );
   }
@@ -76,6 +99,14 @@ class _SavedReportsScreenState extends State<SavedReportsScreen> {
       appBar: AppBar(
         title: const Text('Saved Reports'),
         actions: [
+          IconButton(
+            tooltip: 'SMS Settings',
+            icon: const Icon(Icons.sms_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SmsSettingsScreen()),
+            ),
+          ),
           IconButton(
             tooltip: 'Sync now',
             icon: const Icon(Icons.cloud_sync_outlined),
@@ -182,19 +213,35 @@ class _SavedReportsScreenState extends State<SavedReportsScreen> {
                 style: const TextStyle(color: AppColors.primaryRed, fontSize: 12),
               ),
             ],
-            if (record.status == ReportQueueStatus.failed) ...[
+            if (record.status != ReportQueueStatus.sent) ...[
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: OutlinedButton.icon(
-                  onPressed: () => _retry(record),
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primaryRed,
-                    side: const BorderSide(color: AppColors.primaryRed),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.end,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _sendingSmsUuid == record.clientUuid
+                        ? null
+                        : () => _sendViaSms(record),
+                    icon: const Icon(Icons.sms_outlined),
+                    label: Text(
+                      _smsSentUuids.contains(record.clientUuid)
+                          ? 'SMS Sent (Resend)'
+                          : 'Send via SMS',
+                    ),
                   ),
-                ),
+                  if (record.status == ReportQueueStatus.failed)
+                    OutlinedButton.icon(
+                      onPressed: () => _retry(record),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Retry'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primaryRed,
+                        side: const BorderSide(color: AppColors.primaryRed),
+                      ),
+                    ),
+                ],
               ),
             ],
           ],

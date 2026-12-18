@@ -122,6 +122,18 @@ class ReportCard extends StatelessWidget {
                 CountChip(label: 'Members', value: report['evac_members'], color: Colors.blue),
               ],
               if (roadStatus.isNotEmpty && roadStatus != 'null') _RoadStatusChip(status: roadStatus),
+              if ((report['source']?.toString().toLowerCase() ?? '') == 'sms')
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryBlue.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    'SMS',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primaryBlue),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 12),

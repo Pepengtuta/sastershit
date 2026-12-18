@@ -392,6 +392,9 @@ if ($V_mayor_muni !== null) {
                                 <?php if (!empty($row['pin_outside_area'] ?? 0)) { ?>
                                     <span class="soft-badge badge-soft-warning" title="The reported pin is outside the barangay boundary and was flagged for review.">Pin Outside</span>
                                 <?php } ?>
+                                <?php if (($row['source'] ?? '') === 'sms') { ?>
+                                    <span class="soft-badge badge-soft-info ms-1" title="Submitted via SMS<?php echo !empty($row['sms_sender']) ? ' (' . h($row['sms_sender']) . ')' : ''; ?>">SMS</span>
+                                <?php } ?>
                             </td>
                             <td class="report-action-cell">
                                 <div class="dropdown">
