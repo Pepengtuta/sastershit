@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 
 import '../constants/app_colors.dart';
@@ -133,8 +132,8 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset(
-                    'assets/images/ugyonNOBG.svg',
+                  Image.asset(
+                    'assets/images/ugyonNoBG.png',
                     height: 120,
                     width: 120,
                     fit: BoxFit.contain,

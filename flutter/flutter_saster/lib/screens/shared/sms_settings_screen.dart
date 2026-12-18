@@ -57,15 +57,31 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
     );
   }
 
-  Future<void> _testBnet() async {
+  Future<void> _testUgyonGateway() async {
     setState(() => _testing = true);
-    final ok = await SmsFallbackService.testBnetGateway(_bnetCtrl.text);
+    final res = await SmsFallbackService.testUgyonGateway(_bnetCtrl.text);
     if (!mounted) return;
     setState(() => _testing = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(ok ? 'Ugyon Gateway is alive.' : 'Gateway unreachable.'),
-        backgroundColor: ok ? AppColors.successGreen : AppColors.primaryRed,
+        content: Text(res.message),
+        backgroundColor: res.success ? AppColors.successGreen : AppColors.primaryRed,
+      ),
+    );
+  }
+
+  Future<void> _testSsmmss() async {
+    setState(() => _testing = true);
+    final res = await SmsFallbackService.testSsmmssGateway(
+      _ssmmssUrlCtrl.text,
+      _ssmmssKeyCtrl.text,
+    );
+    if (!mounted) return;
+    setState(() => _testing = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(res.message),
+        backgroundColor: res.success ? AppColors.successGreen : AppColors.primaryRed,
       ),
     );
   }
@@ -111,7 +127,7 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
                   ),
                   items: const [
                     DropdownMenuItem(value: 'none', child: Text('None (Phone SMS app only)')),
-                    DropdownMenuItem(value: 'bnet', child: Text('Ugyon Gateway (bnetlocal)')),
+                    DropdownMenuItem(value: 'bnet', child: Text('Ugyon Gateway')),
                     DropdownMenuItem(value: 'ssmmss', child: Text('ssmmss API')),
                   ],
                   onChanged: (v) => setState(() => _backupMode = v ?? 'none'),
@@ -132,7 +148,7 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
                       ),
                       const SizedBox(width: 8),
                       OutlinedButton(
-                        onPressed: _testing ? null : _testBnet,
+                        onPressed: _testing ? null : _testUgyonGateway,
                         child: Text(_testing ? '...' : 'Test'),
                       ),
                     ],
@@ -155,6 +171,14 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
                     decoration: const InputDecoration(
                       labelText: 'ssmmss API Key',
                       border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton(
+                      onPressed: _testing ? null : _testSsmmss,
+                      child: Text(_testing ? 'Testing...' : 'Test Connection & Key'),
                     ),
                   ),
                 ],

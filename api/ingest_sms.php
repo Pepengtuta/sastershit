@@ -50,13 +50,95 @@ if ($expectedSecret !== '') {
 $sender = substr(trim((string)($input['sender'] ?? $input['from'] ?? '')), 0, 32);
 $message = trim((string)($input['message'] ?? $input['body'] ?? ''));
 
-// Format: UGYON|v1|<uuid32>|<user_id>|<brgy_id>|<type>|<aff>,<inj>,<dead>,<miss>|<road>|<notes>
+// Supports both readable format:
+//   UGYON REPORT
+//   Type: <type> | Brgy: <brgy_id> | U: <user_id>
+//   Aff: <a> | Inj: <i> | Dead: <d> | Miss: <m>
+//   Road: <road>
+//   Notes: <notes>
+//   Ref: <uuid32>
+// and legacy pipe format:
+//   UGYON|v1|<uuid32>|<user_id>|<brgy_id>|<type>|<aff>,<inj>,<dead>,<miss>|<road>|<notes>
+$hex = '';
+$user_id = 0;
+$barangay_id = 0;
+$disaster_type = '';
+$affected = 0;
+$injured = 0;
+$dead = 0;
+$missing = 0;
+$roadRaw = 'Passable';
+$notes = '';
+
 $parts = explode('|', $message, 9);
-if (count($parts) < 8 || strtoupper($parts[0]) !== 'UGYON' || strtolower($parts[1]) !== 'v1') {
+if (count($parts) >= 8 && strtoupper($parts[0]) === 'UGYON' && strtolower($parts[1]) === 'v1') {
+    $hex = strtolower(trim($parts[2]));
+    $user_id = (int)$parts[3];
+    $barangay_id = (int)$parts[4];
+    $disaster_type = trim($parts[5]);
+    $counts = array_map('intval', explode(',', $parts[6]));
+    $affected = max(0, $counts[0] ?? 0);
+    $injured  = max(0, $counts[1] ?? 0);
+    $dead     = max(0, $counts[2] ?? 0);
+    $missing  = max(0, $counts[3] ?? 0);
+    $roadRaw  = trim($parts[7]);
+    $notes    = trim((string)($parts[8] ?? ''));
+} elseif (preg_match('/^Disaster\s+Type\s*:/im', $message)) {
+    if (preg_match('/Disaster\s+Type\s*:\s*([^\r\n]+)/i', $message, $m)) {
+        $disaster_type = trim($m[1]);
+    }
+    if (preg_match('/Barangay\s*:\s*[^\r\n]*?\bID:\s*(\d+)/i', $message, $m)) {
+        $barangay_id = (int)$m[1];
+    }
+    if (preg_match('/Reported\s+by\s*:\s*[^\r\n]*?\bU:\s*(\d+)/i', $message, $m)) {
+        $user_id = (int)$m[1];
+    }
+    if (preg_match('/Affected\s*:\s*(\d+)/i', $message, $m)) {
+        $affected = (int)$m[1];
+    }
+    if (preg_match('/Injured\s*:\s*(\d+)/i', $message, $m)) {
+        $injured = (int)$m[1];
+    }
+    if (preg_match('/Dead\s*:\s*(\d+)/i', $message, $m)) {
+        $dead = (int)$m[1];
+    }
+    if (preg_match('/Missing\s*:\s*(\d+)/i', $message, $m)) {
+        $missing = (int)$m[1];
+    }
+    if (preg_match('/Road\s+Status\s*:\s*([^|\r\n]+)/i', $message, $m)) {
+        $roadRaw = trim($m[1]);
+    }
+    if (preg_match('/Notes\s*:\s*([^\r\n]+)/i', $message, $m)) {
+        $notes = trim($m[1]);
+    }
+    if (preg_match('/Ref\s*:\s*([0-9a-f]{32})/i', $message, $m)) {
+        $hex = strtolower($m[1]);
+    }
+} elseif (preg_match('/^UGYON\s+REPORT\b/i', $message)) {
+    if (preg_match('/Type:\s*([^|\r\n]+)\|\s*Brgy:\s*(\d+)\s*\|\s*U:\s*(\d+)/i', $message, $m)) {
+        $disaster_type = trim($m[1]);
+        $barangay_id = (int)$m[2];
+        $user_id = (int)$m[3];
+    }
+    if (preg_match('/Aff:\s*(\d+)\s*\|\s*Inj:\s*(\d+)\s*\|\s*Dead:\s*(\d+)\s*\|\s*Miss:\s*(\d+)/i', $message, $m)) {
+        $affected = (int)$m[1];
+        $injured  = (int)$m[2];
+        $dead     = (int)$m[3];
+        $missing  = (int)$m[4];
+    }
+    if (preg_match('/Road:\s*([^\r\n]+)/i', $message, $m)) {
+        $roadRaw = trim($m[1]);
+    }
+    if (preg_match('/Notes:\s*([^\r\n]+)/i', $message, $m)) {
+        $notes = trim($m[1]);
+    }
+    if (preg_match('/Ref:\s*([0-9a-f]{32})/i', $message, $m)) {
+        $hex = strtolower($m[1]);
+    }
+} else {
     sms_response(false, "Unsupported SMS format.", [], 400);
 }
 
-$hex = strtolower(trim($parts[2]));
 if (!preg_match('/^[0-9a-f]{32}$/', $hex)) {
     sms_response(false, "Invalid report UUID.", [], 400);
 }
@@ -69,20 +151,9 @@ $client_uuid = sprintf(
     substr($hex, 20, 12)
 );
 
-$user_id = (int)$parts[3];
-$barangay_id = (int)$parts[4];
-$disaster_type = trim($parts[5]);
-$counts = array_map('intval', explode(',', $parts[6]));
-$affected = max(0, $counts[0] ?? 0);
-$injured  = max(0, $counts[1] ?? 0);
-$dead     = max(0, $counts[2] ?? 0);
-$missing  = max(0, $counts[3] ?? 0);
-
 $roadMap = ['P' => 'Passable', 'PP' => 'Partially Passable', 'O' => 'Obstructed'];
-$roadRaw = trim($parts[7]);
 $road_status = $roadMap[strtoupper($roadRaw)]
     ?? (in_array($roadRaw, ['Passable', 'Partially Passable', 'Obstructed'], true) ? $roadRaw : 'Passable');
-$notes = trim((string)($parts[8] ?? ''));
 if ($notes === '') {
     $notes = 'Submitted via SMS.';
 }
