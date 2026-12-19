@@ -14,6 +14,7 @@ import '../pcf/pcf_alerts_screen.dart';
 import '../shared/add_evacuation_center_screen.dart';
 import '../shared/add_hotline_screen.dart';
 import '../shared/profile_screen.dart';
+import '../shared/sms_settings_screen.dart';
 import '../superadmin/user_activity_screen.dart';
 import 'health_reports_screen.dart';
 import 'pho_dashboard_screen.dart';
@@ -275,6 +276,17 @@ class _PhoMainScreenState extends State<PhoMainScreen> {
                 selectScreen(6);
               },
             ),
+            ListTile(
+              leading: const Icon(Icons.sms_outlined),
+              title: const Text('SMS Settings'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => const SmsSettingsScreen(),
+                ));
+              },
+            ),
+
             ListTile(
               selected: selectedIndex == 7,
               leading: const Icon(Icons.person_outline),
