@@ -16,9 +16,6 @@ class SmsSettings {
   final String bnetUrl;
   final String ssmmssUrl;
   final String ssmmssApiKey;
-  final bool receiverEnabled;
-  final String ingestUrl;
-  final String ingestSecret;
 
   const SmsSettings({
     required this.gatewayNumber,
@@ -26,9 +23,6 @@ class SmsSettings {
     required this.bnetUrl,
     required this.ssmmssUrl,
     required this.ssmmssApiKey,
-    this.receiverEnabled = false,
-    this.ingestUrl = SmsFallbackService.defaultIngestUrl,
-    this.ingestSecret = '',
   });
 }
 
@@ -51,12 +45,7 @@ class SmsFallbackService {
   static const _kBnetUrl = 'sms_bnet_url';
   static const _kSsmmssUrl = 'sms_ssmmss_url';
   static const _kSsmmssKey = 'sms_ssmmss_key';
-  static const _kReceiverEnabled = 'sms_receiver_enabled';
-  static const _kIngestUrl = 'sms_ingest_url';
-  static const _kIngestSecret = 'sms_ingest_secret';
   static const _kSentUuids = 'sms_sent_uuids';
-
-  static const String defaultIngestUrl = 'https://ugyn.online/api/ingest_sms.php';
 
   // Default receiver SIM (can be overridden anytime in SMS Settings).
   static const String defaultGatewayNumber = String.fromEnvironment(
@@ -72,9 +61,6 @@ class SmsFallbackService {
       bnetUrl: prefs.getString(_kBnetUrl) ?? '',
       ssmmssUrl: prefs.getString(_kSsmmssUrl) ?? '',
       ssmmssApiKey: prefs.getString(_kSsmmssKey) ?? '',
-      receiverEnabled: prefs.getBool(_kReceiverEnabled) ?? false,
-      ingestUrl: prefs.getString(_kIngestUrl) ?? defaultIngestUrl,
-      ingestSecret: prefs.getString(_kIngestSecret) ?? '',
     );
   }
 
@@ -85,65 +71,6 @@ class SmsFallbackService {
     await prefs.setString(_kBnetUrl, settings.bnetUrl.trim());
     await prefs.setString(_kSsmmssUrl, settings.ssmmssUrl.trim());
     await prefs.setString(_kSsmmssKey, settings.ssmmssApiKey.trim());
-    await prefs.setBool(_kReceiverEnabled, settings.receiverEnabled);
-    await prefs.setString(
-      _kIngestUrl,
-      settings.ingestUrl.trim().isEmpty ? defaultIngestUrl : settings.ingestUrl.trim(),
-    );
-    await prefs.setString(_kIngestSecret, settings.ingestSecret.trim());
-  }
-
-  static Future<bool> requestReceiveSmsPermission() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
-    try {
-      return await _channel.invokeMethod<bool>('requestReceiveSmsPermission') ?? false;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  static Future<SmsSendResult> testReceiverEndpoint(
-    String rawUrl,
-    String secret,
-  ) async {
-    final url = _normalizeBaseUrl(rawUrl);
-    if (url.isEmpty) {
-      return const SmsSendResult(success: false, message: 'Enter Ingest URL first.');
-    }
-    try {
-      final headers = <String, String>{'Content-Type': 'application/json'};
-      final key = secret.trim();
-      if (key.isNotEmpty) headers['X-Ingest-Key'] = key;
-
-      final res = await http
-          .post(
-            Uri.parse(url),
-            headers: headers,
-            body: jsonEncode({'sender': 'test', 'message': 'Test message'}),
-          )
-          .timeout(const Duration(seconds: 8));
-      if (res.statusCode >= 200 && res.statusCode < 300) {
-        return const SmsSendResult(
-          success: true,
-          message: 'Receiver endpoint is reachable and key accepted.',
-        );
-      }
-      if (res.statusCode == 401 || res.statusCode == 403) {
-        return const SmsSendResult(
-          success: false,
-          message: 'Invalid Ingest Secret (HTTP 401).',
-        );
-      }
-      return SmsSendResult(
-        success: false,
-        message: 'Endpoint returned HTTP ${res.statusCode}.',
-      );
-    } catch (_) {
-      return const SmsSendResult(
-        success: false,
-        message: 'Receiver endpoint unreachable.',
-      );
-    }
   }
 
   static Future<Set<String>> loadSentUuids() async {

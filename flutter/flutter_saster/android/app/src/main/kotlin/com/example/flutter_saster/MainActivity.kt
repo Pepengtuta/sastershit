@@ -19,13 +19,11 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val SMS_CHANNEL = "ugyon/sms"
         private const val SMS_PERMISSION_CODE = 4102
-        private const val RECEIVE_SMS_PERMISSION_CODE = 4103
     }
 
     private var pendingSmsResult: MethodChannel.Result? = null
     private var pendingReceiver: String? = null
     private var pendingMessage: String? = null
-    private var pendingReceivePermissionResult: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,18 +34,16 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SMS_CHANNEL)
             .setMethodCallHandler { call, result ->
-                when (call.method) {
-                    "sendSms" -> {
-                        val receiver = call.argument<String>("receiver")?.trim().orEmpty()
-                        val message = call.argument<String>("message")?.trim().orEmpty()
-                        if (receiver.isEmpty() || message.isEmpty()) {
-                            result.error("INVALID_ARGS", "Receiver and message are required.", null)
-                            return@setMethodCallHandler
-                        }
-                        handleSendSms(receiver, message, result)
+                if (call.method == "sendSms") {
+                    val receiver = call.argument<String>("receiver")?.trim().orEmpty()
+                    val message = call.argument<String>("message")?.trim().orEmpty()
+                    if (receiver.isEmpty() || message.isEmpty()) {
+                        result.error("INVALID_ARGS", "Receiver and message are required.", null)
+                        return@setMethodCallHandler
                     }
-                    "requestReceiveSmsPermission" -> handleRequestReceiveSms(result)
-                    else -> result.notImplemented()
+                    handleSendSms(receiver, message, result)
+                } else {
+                    result.notImplemented()
                 }
             }
     }
@@ -73,37 +69,12 @@ class MainActivity : FlutterActivity() {
         dispatchSms(receiver, message, result)
     }
 
-    private fun handleRequestReceiveSms(result: MethodChannel.Result) {
-        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) ==
-            PackageManager.PERMISSION_GRANTED
-        if (granted) {
-            result.success(true)
-            return
-        }
-        if (pendingReceivePermissionResult != null) {
-            result.error("BUSY", "Permission request already in progress.", null)
-            return
-        }
-        pendingReceivePermissionResult = result
-        ActivityCompat.requestPermissions(
-            this,
-            arrayOf(Manifest.permission.RECEIVE_SMS),
-            RECEIVE_SMS_PERMISSION_CODE
-        )
-    }
-
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == RECEIVE_SMS_PERMISSION_CODE) {
-            val res = pendingReceivePermissionResult ?: return
-            pendingReceivePermissionResult = null
-            res.success(grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED)
-            return
-        }
         if (requestCode != SMS_PERMISSION_CODE) return
         val result = pendingSmsResult ?: return
         val receiver = pendingReceiver.orEmpty()

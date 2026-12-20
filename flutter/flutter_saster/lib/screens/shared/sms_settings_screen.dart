@@ -16,11 +16,8 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
   final _bnetCtrl = TextEditingController();
   final _ssmmssUrlCtrl = TextEditingController();
   final _ssmmssKeyCtrl = TextEditingController();
-  final _ingestUrlCtrl = TextEditingController();
-  final _ingestSecretCtrl = TextEditingController();
 
   String _backupMode = 'none';
-  bool _receiverEnabled = false;
   bool _loading = true;
   bool _testing = false;
 
@@ -38,9 +35,6 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
     _bnetCtrl.text = s.bnetUrl;
     _ssmmssUrlCtrl.text = s.ssmmssUrl;
     _ssmmssKeyCtrl.text = s.ssmmssApiKey;
-    _receiverEnabled = s.receiverEnabled;
-    _ingestUrlCtrl.text = s.ingestUrl;
-    _ingestSecretCtrl.text = s.ingestSecret;
     setState(() => _loading = false);
   }
 
@@ -52,9 +46,6 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
         bnetUrl: _bnetCtrl.text,
         ssmmssUrl: _ssmmssUrlCtrl.text,
         ssmmssApiKey: _ssmmssKeyCtrl.text,
-        receiverEnabled: _receiverEnabled,
-        ingestUrl: _ingestUrlCtrl.text,
-        ingestSecret: _ingestSecretCtrl.text,
       ),
     );
     if (!mounted) return;
@@ -62,39 +53,6 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
       const SnackBar(
         content: Text('SMS settings saved.'),
         backgroundColor: AppColors.successGreen,
-      ),
-    );
-  }
-
-  Future<void> _toggleReceiver(bool value) async {
-    if (value) {
-      final granted = await SmsFallbackService.requestReceiveSmsPermission();
-      if (!mounted) return;
-      if (!granted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('RECEIVE_SMS permission is required to forward incoming SMS.'),
-            backgroundColor: AppColors.primaryRed,
-          ),
-        );
-        return;
-      }
-    }
-    setState(() => _receiverEnabled = value);
-  }
-
-  Future<void> _testReceiver() async {
-    setState(() => _testing = true);
-    final res = await SmsFallbackService.testReceiverEndpoint(
-      _ingestUrlCtrl.text,
-      _ingestSecretCtrl.text,
-    );
-    if (!mounted) return;
-    setState(() => _testing = false);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(res.message),
-        backgroundColor: res.success ? AppColors.successGreen : AppColors.primaryRed,
       ),
     );
   }
@@ -134,8 +92,6 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
     _bnetCtrl.dispose();
     _ssmmssUrlCtrl.dispose();
     _ssmmssKeyCtrl.dispose();
-    _ingestUrlCtrl.dispose();
-    _ingestSecretCtrl.dispose();
     super.dispose();
   }
 
@@ -223,47 +179,6 @@ class _SmsSettingsScreenState extends State<SmsSettingsScreen> {
                     child: OutlinedButton(
                       onPressed: _testing ? null : _testSsmmss,
                       child: Text(_testing ? 'Testing...' : 'Test Connection & Key'),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 24),
-                const Divider(),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Act as SMS Gateway Receiver'),
-                  subtitle: const Text(
-                    'Enable ONLY on the MDR/PDR receiver phone to forward incoming Ugyon SMS reports to the web server.',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  value: _receiverEnabled,
-                  onChanged: _toggleReceiver,
-                ),
-                if (_receiverEnabled) ...[
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _ingestUrlCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Web Ingest URL',
-                      hintText: SmsFallbackService.defaultIngestUrl,
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _ingestSecretCtrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Ingest Secret (X-Ingest-Key)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: OutlinedButton(
-                      onPressed: _testing ? null : _testReceiver,
-                      child: Text(_testing ? 'Testing...' : 'Test Receiver'),
                     ),
                   ),
                 ],
