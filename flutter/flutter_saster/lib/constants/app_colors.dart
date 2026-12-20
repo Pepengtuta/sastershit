@@ -13,12 +13,12 @@ class AppColors {
   // Primary care facilities (map pins)
   static const Color primaryPurple = Color(0xFF6F42C1);
 
-  static const Color background = Color(0xFFF4F6F9);
-  static const Color card = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFDEE2E6);
+  static const Color background = Color(0xFFC4CDD5);
+  static const Color card = Color(0xFFD4DBE1);
+  static const Color border = Color(0x2417202A);
 
-  static const Color textDark = Color(0xFF212529);
-  static const Color textMuted = Color(0xFF6C757D);
+  static const Color textDark = Color(0xFF17202A);
+  static const Color textMuted = Color(0xFF3D4852);
 
   // Evacuation center status colors (single shared mapping for badges, chips,
 // and dropdowns). Matches the soft-badge palette in the web CSS.
