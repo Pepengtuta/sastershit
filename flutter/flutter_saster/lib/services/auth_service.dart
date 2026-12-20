@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -96,12 +97,12 @@ class AuthService {
   }
 
   static Future<void> logout() async {
-    await FcmService.clearSubscriptions();
     currentUser = null;
     _filterMunicipality = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_sessionKey);
     await prefs.remove(_filterMuniKey);
+    unawaited(FcmService.clearSubscriptions().timeout(const Duration(seconds: 3), onTimeout: () {}));
   }
 
   /// PHO accounts (PHO Admin + PDRRMO) default their municipality filter to

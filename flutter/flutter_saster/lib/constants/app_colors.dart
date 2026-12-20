@@ -15,6 +15,7 @@ class AppColors {
 
   static const Color background = Color(0xFFC4CDD5);
   static const Color card = Color(0xFFD4DBE1);
+  static const Color inputFill = Color(0xFFE3E8EC);
   static const Color border = Color(0x2417202A);
 
   static const Color textDark = Color(0xFF17202A);

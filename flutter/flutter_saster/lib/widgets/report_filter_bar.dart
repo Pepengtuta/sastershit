@@ -51,7 +51,7 @@ class _ReportFilterBarState extends State<ReportFilterBar> {
     final statusOptions = widget.statusOptions ?? defaultStatusOptions;
 
     return Container(
-      color: Colors.white,
+      color: AppColors.background,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

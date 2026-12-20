@@ -234,7 +234,7 @@ class _SasterAppState extends State<SasterApp> with WidgetsBindingObserver {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.inputFill,
         labelStyle: TextStyle(color: mutedText),
         hintStyle: TextStyle(color: mutedText),
         prefixIconColor: mutedText,
@@ -263,7 +263,7 @@ class _SasterAppState extends State<SasterApp> with WidgetsBindingObserver {
         subtitleTextStyle: TextStyle(color: mutedText),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.card,
         selectedColor: AppColors.primaryRed.withValues(alpha: 0.14),
         secondarySelectedColor: AppColors.primaryRed.withValues(alpha: 0.14),
         labelStyle: TextStyle(color: colorScheme.onSurface),
