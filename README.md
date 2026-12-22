@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/asset/ugyonwithBG.png" alt="sms-forward-to-webhook" width="160" />
+  <img src="public/asset/ugyonNoBG.png" alt="mamamougyon" width="160" />
 </p>
 
 # Ugyon
