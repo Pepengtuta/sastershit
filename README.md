@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/asset/ugyonwithBG.png" alt="sms-forward-to-webhook" width="160" />
+</p>
+
 # Ugyon
 
 **Ibajay Emergency Response Network** — a disaster reporting and response
